@@ -24,6 +24,16 @@
 #    define ENTT_CATCH if(false)
 #endif
 
+#ifndef ENTT_NOINLINE
+#    if __has_cpp_attribute(gnu::noinline)
+#        define ENTT_NOINLINE [[gnu::noinline]]
+#    elif defined(_MSC_VER)
+#        define ENTT_NOINLINE __declspec(noinline)
+#    else
+#        define ENTT_NOINLINE
+#    endif
+#endif
+
 #if defined(__cpp_consteval)
 #    define ENTT_CONSTEVAL consteval
 #else
