@@ -38,7 +38,7 @@ void application::draw(entt::registry &registry, const context &context) const {
     imgui_system(registry);
 
     ImGui::Render();
-    ImGuiIO &io = ImGui::GetIO();
+    const ImGuiIO &io = ImGui::GetIO();
     SDL_SetRenderScale(context, io.DisplayFramebufferScale.x, io.DisplayFramebufferScale.y);
     ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), context);
 
@@ -46,7 +46,6 @@ void application::draw(entt::registry &registry, const context &context) const {
 }
 
 void application::input(entt::registry &registry) {
-    ImGuiIO &io = ImGui::GetIO();
     SDL_Event event{};
 
     while(SDL_PollEvent(&event)) {
