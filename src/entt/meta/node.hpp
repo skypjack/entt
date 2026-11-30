@@ -268,11 +268,15 @@ auto setup_node_for() noexcept {
     return node;
 }
 
+[[nodiscard]] ENTT_NOINLINE inline const meta_type_node &resolve(const meta_context &context, const id_type key, const meta_type_node &fallback) noexcept {
+    const auto it = context.bucket.find(key);
+    return (it == context.bucket.cend()) ? fallback : *it->second;
+}
+
 template<cvref_unqualified Type>
 [[nodiscard]] const meta_type_node &resolve(const meta_context &context) noexcept {
     static const meta_type_node node = setup_node_for<Type>();
-    const auto it = context.bucket.find(node.info->hash());
-    return (it == context.bucket.cend()) ? node : *it->second;
+    return resolve(context, node.info->hash(), node);
 }
 
 } // namespace entt::internal
