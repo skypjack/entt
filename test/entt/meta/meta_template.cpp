@@ -1,9 +1,10 @@
+#include <memory>
+#include <vector>
 #include <gtest/gtest.h>
 #include <entt/core/type_traits.hpp>
 #include <entt/meta/meta.hpp>
 #include <entt/meta/resolve.hpp>
 #include <entt/meta/template.hpp>
-#include <entt/meta/type_traits.hpp>
 
 struct MetaTemplate: ::testing::Test {
     template<typename>
@@ -11,6 +12,11 @@ struct MetaTemplate: ::testing::Test {
 
     template<typename Ret, typename... Args>
     struct function_type<Ret(Args...)> {};
+};
+
+template<typename Type>
+struct entt::meta_template_argument_traits<std::vector<float>, Type> {
+    using type = Type;
 };
 
 template<typename Ret, typename... Args>
@@ -36,6 +42,28 @@ TEST_F(MetaTemplate, Valid) {
     ASSERT_EQ(type.template_type(), entt::resolve<entt::meta_class_template_tag<entt::type_list>>());
     ASSERT_EQ(type.template_arg(0u), entt::resolve<int>());
     ASSERT_EQ(type.template_arg(1u), entt::resolve<char>());
+    ASSERT_EQ(type.template_arg(2u), entt::meta_type{});
+}
+
+TEST_F(MetaTemplate, SkippedArgument) {
+    const auto type = entt::resolve<std::vector<double>>();
+
+    ASSERT_TRUE(type.is_template_specialization());
+    ASSERT_EQ(type.template_arity(), 2u);
+    ASSERT_EQ(type.template_type(), entt::resolve<entt::meta_class_template_tag<std::vector>>());
+    ASSERT_EQ(type.template_arg(0u), entt::resolve<double>());
+    ASSERT_EQ(type.template_arg(1u), entt::resolve<entt::meta_skipped_arg>());
+    ASSERT_EQ(type.template_arg(2u), entt::meta_type{});
+}
+
+TEST_F(MetaTemplate, CustomArgumentTraits) {
+    const auto type = entt::resolve<std::vector<float>>();
+
+    ASSERT_TRUE(type.is_template_specialization());
+    ASSERT_EQ(type.template_arity(), 2u);
+    ASSERT_EQ(type.template_type(), entt::resolve<entt::meta_class_template_tag<std::vector>>());
+    ASSERT_EQ(type.template_arg(0u), entt::resolve<float>());
+    ASSERT_EQ(type.template_arg(1u), entt::resolve<std::allocator<float>>());
     ASSERT_EQ(type.template_arg(2u), entt::meta_type{});
 }
 
