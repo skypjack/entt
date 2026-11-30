@@ -14,10 +14,8 @@ namespace entt {
 namespace internal {
 
 template<typename Type, typename Arg>
-[[nodiscard]] ENTT_CONSTEVAL bool keep_template_arg() {
-    if constexpr(!requires { typename Type::value_type; } && !requires { typename Type::key_type; } && !requires { typename Type::mapped_type; } && !requires { typename Type::element_type; }) {
-        return true;
-    } else if constexpr(requires { requires stl::is_same_v<typename Type::value_type, Arg>; }) {
+[[nodiscard]] ENTT_CONSTEVAL bool keep_template_arg() noexcept {
+    if constexpr(requires { requires stl::is_same_v<typename Type::value_type, Arg>; }) {
         return true;
     } else if constexpr(requires { requires stl::is_same_v<typename Type::key_type, Arg>; }) {
         return true;
@@ -26,7 +24,10 @@ template<typename Type, typename Arg>
     } else if constexpr(requires { requires stl::is_same_v<typename Type::element_type, Arg>; }) {
         return true;
     } else {
-        return false;
+        return !requires { typename Type::value_type; }
+               && !requires { typename Type::key_type; }
+               && !requires { typename Type::mapped_type; }
+               && !requires { typename Type::element_type; };
     }
 }
 
