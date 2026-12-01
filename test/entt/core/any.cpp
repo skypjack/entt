@@ -99,6 +99,12 @@ TEST_F(Any, HasValue) {
     ASSERT_TRUE(any.has_value<int>());
 }
 
+TEST_F(Any, HasValueWithIncompleteType) {
+    entt::any any{};
+
+    ASSERT_FALSE(any.has_value<struct incomplete_type>());
+}
+
 TEST_F(Any, TypeHashMismatch) {
     const entt::any any{std::in_place_type<test::type_hash_mismatch>};
 

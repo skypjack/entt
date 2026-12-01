@@ -20,7 +20,6 @@ namespace entt {
 namespace internal {
 
 enum class any_request : stl::uint8_t {
-    info,
     transfer,
     assign,
     compare,
@@ -64,18 +63,20 @@ template<stl::size_t Len, stl::size_t Align>
 class basic_any: private internal::basic_any_storage<Len, Align> {
     using request = internal::any_request;
     using base_type = internal::basic_any_storage<Len, Align>;
-    using vtable_type = const void *(const request, const basic_any &, const void *);
-    using deleter_type = void(const basic_any &);
+
+    struct vtable_type {
+        const void *(*op)(const request, const basic_any &, const void *){};
+        const type_info &(*type)() noexcept {};
+        void (*destroy)(const basic_any &){};
+    };
 
     template<typename Type>
     static constexpr bool in_situ_v = internal::in_situ_v<Type, Len, Align>;
 
     template<cvref_unqualified Type>
-    static const void *basic_vtable(const request req, const basic_any &value, const void *other) {
+    static const void *basic_op(const request req, const basic_any &value, const void *other) {
         switch(req) {
             using enum internal::any_request;
-        case info:
-            return &type_id<Type>();
         case transfer:
             if constexpr(stl::is_move_assignable_v<Type>) {
                 // NOLINTNEXTLINE(bugprone-casting-through-void)
@@ -131,15 +132,16 @@ class basic_any: private internal::basic_any_storage<Len, Align> {
     decltype(auto) initialize([[maybe_unused]] auto &&...args) {
         using plain_type = stl::remove_cvref_t<Type>;
 
-        vtable = basic_vtable<plain_type>;
+        vtable.op = basic_op<plain_type>;
+        vtable.type = &type_id<plain_type>;
         underlying_type = type_hash<plain_type>::value();
 
         if constexpr(stl::is_void_v<Type>) {
-            deleter = nullptr;
+            vtable.destroy = nullptr;
             mode = any_policy::empty;
             this->instance = nullptr;
         } else if constexpr(stl::is_lvalue_reference_v<Type>) {
-            deleter = nullptr;
+            vtable.destroy = nullptr;
             using non_reference_type = stl::remove_reference_t<Type>;
             mode = stl::is_const_v<non_reference_type> ? any_policy::cref : any_policy::ref;
             static_assert((stl::is_lvalue_reference_v<decltype(args)> && ...) && (sizeof...(args) == 1u), "Invalid arguments");
@@ -148,9 +150,9 @@ class basic_any: private internal::basic_any_storage<Len, Align> {
             return *static_cast<non_reference_type *>(const_cast<constness_as_t<void, non_reference_type> *>(this->instance));
         } else if constexpr(in_situ_v<plain_type>) {
             if constexpr(stl::is_trivially_destructible_v<plain_type>) {
-                deleter = nullptr;
+                vtable.destroy = nullptr;
             } else {
-                deleter = &basic_deleter<plain_type>;
+                vtable.destroy = &basic_deleter<plain_type>;
             }
 
             mode = any_policy::embedded;
@@ -162,7 +164,7 @@ class basic_any: private internal::basic_any_storage<Len, Align> {
                 return *::new(&this->buffer) plain_type(stl::forward<decltype(args)>(args)...);
             }
         } else {
-            deleter = &basic_deleter<plain_type>;
+            vtable.destroy = &basic_deleter<plain_type>;
             mode = any_policy::dynamic;
 
             if constexpr(stl::is_aggregate_v<plain_type> && (sizeof...(args) != 0u || !stl::is_default_constructible_v<plain_type>)) {
@@ -179,8 +181,8 @@ class basic_any: private internal::basic_any_storage<Len, Align> {
     }
 
     void invoke_deleter_if_exists() {
-        if(deleter != nullptr) {
-            deleter(*this);
+        if(vtable.destroy != nullptr) {
+            vtable.destroy(*this);
         }
     }
 
@@ -218,7 +220,7 @@ public:
             initialize<void>();
         } else {
             initialize<Type &>(*value);
-            deleter = &basic_deleter<Type>;
+            vtable.destroy = &basic_deleter<Type>;
             mode = any_policy::dynamic;
         }
     }
@@ -239,7 +241,7 @@ public:
      */
     basic_any(const basic_any &other)
         : basic_any{} {
-        other.vtable(request::copy, other, this);
+        other.vtable.op(request::copy, other, this);
     }
 
     /**
@@ -249,11 +251,10 @@ public:
     basic_any(basic_any &&other) noexcept
         : base_type{},
           vtable{other.vtable},
-          deleter{other.deleter},
           underlying_type{other.underlying_type},
           mode{other.mode} {
         if(other.mode == any_policy::embedded) {
-            other.vtable(request::move, other, this);
+            other.vtable.op(request::move, other, this);
         } else if(other.mode != any_policy::empty) {
             this->instance = stl::exchange(other.instance, nullptr);
         }
@@ -274,7 +275,7 @@ public:
             invoke_deleter_if_exists();
 
             if(other) {
-                other.vtable(request::copy, other, this);
+                other.vtable.op(request::copy, other, this);
             } else {
                 initialize<void>();
             }
@@ -293,13 +294,12 @@ public:
             invoke_deleter_if_exists();
 
             if(other.mode == any_policy::embedded) {
-                other.vtable(request::move, other, this);
+                other.vtable.op(request::move, other, this);
             } else if(other.mode != any_policy::empty) {
                 this->instance = stl::exchange(other.instance, nullptr);
             }
 
             vtable = other.vtable;
-            deleter = other.deleter;
             underlying_type = other.underlying_type;
             mode = other.mode;
         }
@@ -347,7 +347,7 @@ public:
      */
     template<cvref_unqualified Type>
     [[nodiscard]] bool has_value() const noexcept {
-        return (underlying_type == type_hash<Type>::value()) || (vtable == &basic_vtable<Type>);
+        return (underlying_type == type_hash<Type>::value()) || (vtable.type == static_cast<decltype(vtable.type)>(&type_id<Type>));
     }
 
     /**
@@ -355,7 +355,7 @@ public:
      * @return The object type info if any, `type_id<void>()` otherwise.
      */
     [[nodiscard]] const type_info &info() const noexcept {
-        return *static_cast<const type_info *>(vtable(request::info, *this, nullptr));
+        return vtable.type();
     }
 
     /**
@@ -439,7 +439,7 @@ public:
      */
     bool assign(const basic_any &other) {
         if(other && (mode != any_policy::cref) && (underlying_type == other.underlying_type)) {
-            return (vtable(request::assign, *this, other.data()) != nullptr);
+            return (vtable.op(request::assign, *this, other.data()) != nullptr);
         }
 
         return false;
@@ -449,7 +449,7 @@ public:
     // NOLINTNEXTLINE(cppcoreguidelines-rvalue-reference-param-not-moved)
     bool assign(basic_any &&other) {
         if(other && (mode != any_policy::cref) && (underlying_type == other.underlying_type)) {
-            return (other.mode == any_policy::cref) ? (vtable(request::assign, *this, stl::as_const(other).data()) != nullptr) : (vtable(request::transfer, *this, other.data()) != nullptr);
+            return (other.mode == any_policy::cref) ? (vtable.op(request::assign, *this, stl::as_const(other).data()) != nullptr) : (vtable.op(request::transfer, *this, other.data()) != nullptr);
         }
 
         return false;
@@ -476,7 +476,7 @@ public:
      */
     [[nodiscard]] bool operator==(const basic_any &other) const noexcept {
         if(other && (underlying_type == other.underlying_type)) {
-            return (vtable(request::compare, *this, other.data()) != nullptr);
+            return (vtable.op(request::compare, *this, other.data()) != nullptr);
         }
 
         return (!*this && !other);
@@ -497,6 +497,7 @@ public:
         basic_any other{};
         other.instance = data();
         other.vtable = vtable;
+        other.vtable.destroy = nullptr;
         other.underlying_type = underlying_type;
         other.mode = has_value() ? any_policy::cref : mode;
         return other;
@@ -519,8 +520,7 @@ public:
     }
 
 private:
-    vtable_type *vtable{};
-    deleter_type *deleter{};
+    vtable_type vtable{};
     id_type underlying_type{};
     any_policy mode{};
 };
