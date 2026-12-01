@@ -22,3 +22,4 @@ TODO:
 * explore "runtime" mode for hashed string where the source is copied internally
 * finish the imgui viewer/editor!
 * entity io
+* ENTT_NOINLINE

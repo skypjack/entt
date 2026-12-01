@@ -157,58 +157,48 @@ private:
 
 /*! @brief Opaque wrapper for values of any type. */
 class meta_any final {
-    struct vtable_type {
-        const internal::meta_type_node &(*resolve)(const internal::meta_context &){};
-        meta_any (*dereference)(const meta_any &){};
-        meta_sequence_container (*sequence_container)(const meta_any &){};
-        meta_associative_container (*associative_container)(const meta_any &){};
-    };
+    using descriptor_type = const internal::meta_type_node &(const internal::meta_context &);
+    using vtable_type = void(const internal::meta_traits, const meta_any &, void *);
 
     template<cvref_unqualified Type>
-    static vtable_type make_vtable() noexcept {
-        vtable_type elem{.resolve = &internal::resolve<Type>};
-
+    static void basic_vtable(const internal::meta_traits req, const meta_any &value, [[maybe_unused]] void *other) {
         if constexpr(is_meta_pointer_like_v<Type>) {
-            if constexpr(!stl::is_void_v<stl::remove_const_t<typename stl::pointer_traits<Type>::element_type>>) {
-                elem.dereference = +[](const meta_any &value) {
+            if(req == internal::meta_traits::is_pointer) {
+                if constexpr(!stl::is_void_v<stl::remove_const_t<typename stl::pointer_traits<Type>::element_type>>) {
                     if constexpr(stl::is_constructible_v<bool, Type>) {
-                        const auto &pointer_like = any_cast<const Type &>(value.storage);
-                        return pointer_like ? forward_as_meta(*value.ctx, adl_meta_pointer_like<Type>::dereference(pointer_like)) : meta_any{meta_ctx_arg, *value.ctx};
+                        if(const auto &pointer_like = any_cast<const Type &>(value.storage); pointer_like) {
+                            static_cast<meta_any *>(other)->emplace<decltype(adl_meta_pointer_like<Type>::dereference(stl::declval<const Type &>()))>(adl_meta_pointer_like<Type>::dereference(pointer_like));
+                        }
                     } else {
-                        return forward_as_meta(*value.ctx, adl_meta_pointer_like<Type>::dereference(any_cast<const Type &>(value.storage)));
+                        static_cast<meta_any *>(other)->emplace<decltype(adl_meta_pointer_like<Type>::dereference(stl::declval<const Type &>()))>(adl_meta_pointer_like<Type>::dereference(any_cast<const Type &>(value.storage)));
                     }
-                };
+                }
             }
-        } else if constexpr(requires(Type instance) { *instance; }) {
-            if constexpr(stl::is_class_v<Type>) {
-                elem.dereference = +[](const meta_any &value) {
-                    const auto &object = any_cast<const Type &>(value.storage);
-                    return object ? ((value.storage.policy() == any_policy::cref) ? forward_as_meta(*value.ctx, *object) : forward_as_meta(*value.ctx, *const_cast<Type &>(object))) : meta_any{meta_ctx_arg, *value.ctx};
-                };
-            } else if constexpr(!stl::is_array_v<Type> && !stl::is_void_v<stl::remove_const_t<stl::remove_pointer_t<Type>>>) {
-                elem.dereference = +[](const meta_any &value) {
-                    auto *pointer = any_cast<Type>(value.storage);
-                    using element_type = stl::conditional_t<stl::is_function_v<stl::remove_const_t<stl::remove_pointer_t<Type>>>, Type, stl::remove_pointer_t<Type> &>;
-                    return pointer ? forward_as_meta(*value.ctx, static_cast<element_type>(*pointer)) : meta_any{meta_ctx_arg, *value.ctx};
-                };
+        } else if constexpr(requires(Type elem) { *elem; }) {
+            if(req == internal::meta_traits::is_pointer) {
+                if constexpr(stl::is_class_v<Type>) {
+                    if(const auto &elem = any_cast<const Type &>(value.storage); elem) {
+                        // NOLINTNEXTLINE(bugprone-unchecked-optional-access)
+                        return (value.storage.policy() == any_policy::cref) ? static_cast<meta_any *>(other)->emplace<decltype(*elem)>(*elem) : static_cast<meta_any *>(other)->emplace<decltype(*const_cast<Type &>(elem))>(*const_cast<Type &>(elem));
+                    }
+                } else if constexpr(!stl::is_array_v<Type> && !stl::is_void_v<stl::remove_const_t<stl::remove_pointer_t<Type>>>) {
+                    if(auto *pointer = any_cast<Type>(value.storage); pointer) {
+                        static_cast<meta_any *>(other)->emplace<stl::conditional_t<stl::is_function_v<stl::remove_const_t<stl::remove_pointer_t<Type>>>, Type, stl::remove_pointer_t<Type> &>>(*pointer);
+                    }
+                }
             }
-        } else if constexpr(is_complete_v<meta_sequence_container_traits<Type>>) {
-            elem.sequence_container = +[](const meta_any &value) {
-                return (value.storage.policy() == any_policy::cref) ? meta_sequence_container{*value.ctx, any_cast<const Type &>(value.storage)} : meta_sequence_container{*value.ctx, any_cast<Type &>(const_cast<meta_any &>(value).storage)};
-            };
-        } else if constexpr(is_complete_v<meta_associative_container_traits<Type>>) {
-            elem.associative_container = +[](const meta_any &value) {
-                return (value.storage.policy() == any_policy::cref) ? meta_associative_container{*value.ctx, any_cast<const Type &>(value.storage)} : meta_associative_container{*value.ctx, any_cast<Type &>(const_cast<meta_any &>(value).storage)};
-            };
+        } else if constexpr(is_complete_v<meta_sequence_container_traits<Type>> || is_complete_v<meta_associative_container_traits<Type>>) {
+            if(constexpr auto flag = (is_complete_v<meta_sequence_container_traits<Type>> ? internal::meta_traits::is_sequence_container : internal::meta_traits::is_associative_container); req == flag) {
+                using container_type = stl::conditional_t<is_complete_v<meta_sequence_container_traits<Type>>, meta_sequence_container, meta_associative_container>;
+                *static_cast<container_type *>(other) = (value.storage.policy() == any_policy::cref) ? container_type{*value.ctx, any_cast<const Type &>(value.storage)} : container_type{*value.ctx, any_cast<Type &>(const_cast<meta_any &>(value).storage)};
+            }
         }
-
-        return elem;
     }
 
     [[nodiscard]] const auto &fetch_node() const {
         if(node == nullptr) {
             ENTT_ASSERT(*this, "Invalid vtable function");
-            node = &vtable.resolve(internal::meta_context::from(*ctx));
+            node = &descriptor(internal::meta_context::from(*ctx));
             ENTT_ASSERT(node != nullptr, "Invalid pointer to node");
         }
 
@@ -219,6 +209,7 @@ class meta_any final {
         : storage{stl::move(elem)},
           ctx{other.ctx},
           node{other.node},
+          descriptor{other.descriptor},
           vtable{other.vtable} {}
 
 public:
@@ -251,7 +242,8 @@ public:
     explicit meta_any(const meta_ctx &area, stl::in_place_type_t<Type>, auto &&...args)
         : storage{stl::in_place_type<Type>, stl::forward<decltype(args)>(args)...},
           ctx{&area},
-          vtable{make_vtable<stl::remove_cvref_t<Type>>()} {}
+          descriptor{&internal::resolve<stl::remove_cvref_t<Type>>},
+          vtable{&basic_vtable<stl::remove_cvref_t<Type>>} {}
 
     /**
      * @brief Constructs a wrapper taking ownership of the passed object.
@@ -268,7 +260,8 @@ public:
     explicit meta_any(const meta_ctx &area, stl::in_place_t, auto *value)
         : storage{stl::in_place, value},
           ctx{&area},
-          vtable{storage ? make_vtable<stl::remove_const_t<stl::remove_pointer_t<decltype(value)>>>() : vtable_type{}} {
+          descriptor{storage ? &internal::resolve<stl::remove_const_t<stl::remove_pointer_t<decltype(value)>>> : nullptr},
+          vtable{storage ? &basic_vtable<stl::remove_const_t<stl::remove_pointer_t<decltype(value)>>> : nullptr} {
     }
 
     /**
@@ -297,6 +290,7 @@ public:
         : storage{other.storage},
           ctx{&area},
           node{(ctx == other.ctx) ? other.node : nullptr},
+          descriptor{other.descriptor},
           vtable{other.vtable} {}
 
     /**
@@ -308,7 +302,8 @@ public:
         : storage{stl::move(other.storage)},
           ctx{&area},
           node{(ctx == other.ctx) ? stl::exchange(other.node, nullptr) : nullptr},
-          vtable{stl::exchange(other.vtable, vtable_type{})} {}
+          descriptor{stl::exchange(other.descriptor, nullptr)},
+          vtable{stl::exchange(other.vtable, nullptr)} {}
 
     /**
      * @brief Copy constructor.
@@ -318,7 +313,8 @@ public:
         : storage{other.storage},
           ctx{other.ctx},
           node{(other.storage && !storage) ? nullptr : other.node},
-          vtable{(other.storage && !storage) ? vtable_type{} : other.vtable} {
+          descriptor{(other.storage && !storage) ? nullptr : other.descriptor},
+          vtable{(other.storage && !storage) ? nullptr : other.vtable} {
     }
 
     /**
@@ -329,7 +325,8 @@ public:
         : storage{stl::move(other.storage)},
           ctx{other.ctx},
           node{stl::exchange(other.node, nullptr)},
-          vtable{stl::exchange(other.vtable, vtable_type{})} {}
+          descriptor{stl::exchange(other.descriptor, nullptr)},
+          vtable{stl::exchange(other.vtable, nullptr)} {}
 
     /*! @brief Default destructor. */
     ~meta_any() = default;
@@ -344,7 +341,8 @@ public:
             ctx = other.ctx;
             storage = other.storage;
             node = (other.storage && !storage) ? nullptr : other.node;
-            vtable = (other.storage && !storage) ? vtable_type{} : other.vtable;
+            descriptor = (other.storage && !storage) ? nullptr : other.descriptor;
+            vtable = (other.storage && !storage) ? nullptr : other.vtable;
         }
 
         return *this;
@@ -359,7 +357,8 @@ public:
         storage = stl::move(other.storage);
         ctx = other.ctx;
         node = stl::exchange(other.node, nullptr);
-        vtable = stl::exchange(other.vtable, vtable_type{});
+        descriptor = stl::exchange(other.descriptor, nullptr);
+        vtable = stl::exchange(other.vtable, nullptr);
         return *this;
     }
 
@@ -493,8 +492,9 @@ public:
     template<typename Type>
     void emplace(auto &&...args) {
         storage.emplace<Type>(stl::forward<decltype(args)>(args)...);
-        const auto prev = stl::exchange(vtable, make_vtable<stl::remove_cvref_t<Type>>());
-        node = (prev.resolve == vtable.resolve) ? node : nullptr;
+        const auto prev = stl::exchange(descriptor, internal::resolve<stl::remove_cvref_t<Type>>);
+        vtable = &basic_vtable<stl::remove_cvref_t<Type>>;
+        node = (prev == descriptor) ? node : nullptr;
     }
 
     /*! @copydoc any::assign */
@@ -507,7 +507,8 @@ public:
     void reset() {
         storage.reset();
         node = nullptr;
-        vtable = {};
+        descriptor = nullptr;
+        vtable = nullptr;
     }
 
     /**
@@ -515,12 +516,16 @@ public:
      * @return A sequence container proxy for the underlying object.
      */
     [[nodiscard]] meta_sequence_container as_sequence_container() noexcept {
-        return vtable.sequence_container ? vtable.sequence_container(*this) : meta_sequence_container{};
+        meta_sequence_container proxy{};
+        if(*this) { vtable(internal::meta_traits::is_sequence_container, *this, &proxy); }
+        return proxy;
     }
 
     /*! @copydoc as_sequence_container */
     [[nodiscard]] meta_sequence_container as_sequence_container() const noexcept {
-        return vtable.sequence_container ? vtable.sequence_container(as_ref()) : meta_sequence_container{};
+        meta_sequence_container proxy{};
+        if(*this) { vtable(internal::meta_traits::is_sequence_container, as_ref(), &proxy); }
+        return proxy;
     }
 
     /**
@@ -528,12 +533,16 @@ public:
      * @return An associative container proxy for the underlying object.
      */
     [[nodiscard]] meta_associative_container as_associative_container() noexcept {
-        return vtable.associative_container ? vtable.associative_container(*this) : meta_associative_container{};
+        meta_associative_container proxy{};
+        if(*this) { vtable(internal::meta_traits::is_associative_container, *this, &proxy); }
+        return proxy;
     }
 
     /*! @copydoc as_associative_container */
     [[nodiscard]] meta_associative_container as_associative_container() const noexcept {
-        return vtable.associative_container ? vtable.associative_container(as_ref()) : meta_associative_container{};
+        meta_associative_container proxy{};
+        if(*this) { vtable(internal::meta_traits::is_associative_container, as_ref(), &proxy); }
+        return proxy;
     }
 
     /**
@@ -542,17 +551,21 @@ public:
      * wrapped element is dereferenceable, an invalid meta any otherwise.
      */
     [[nodiscard]] meta_any operator*() noexcept {
-        return vtable.dereference ? vtable.dereference(*this) : meta_any{};
+        meta_any ret{meta_ctx_arg, *ctx};
+        if(*this) { vtable(internal::meta_traits::is_pointer, *this, &ret); }
+        return ret;
     }
 
     /*! @copydoc operator* */
     [[nodiscard]] meta_any operator*() const noexcept {
-        return vtable.dereference ? vtable.dereference(as_ref()) : meta_any{};
+        meta_any ret{meta_ctx_arg, *ctx};
+        if(*this) { vtable(internal::meta_traits::is_pointer, as_ref(), &ret); }
+        return ret;
     }
 
     /*! @copydoc any::operator bool */
     [[nodiscard]] explicit operator bool() const noexcept {
-        return (vtable.resolve != nullptr);
+        return (descriptor != nullptr);
     }
 
     /*! @copydoc any::operator== */
@@ -590,7 +603,8 @@ private:
     any storage{};
     const meta_ctx *ctx{&locator<meta_ctx>::value_or()};
     mutable const internal::meta_type_node *node{};
-    vtable_type vtable{};
+    descriptor_type *descriptor{};
+    vtable_type *vtable{};
 };
 
 /**
