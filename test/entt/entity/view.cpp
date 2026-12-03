@@ -1147,12 +1147,9 @@ TEST(ViewMultiStorage, Exclude) {
     for(const auto entt: view) {
         ASSERT_TRUE(entt == entity[0u] || entt == entity[2u]);
 
-        if(entt == entity[0u]) {
-            ASSERT_EQ(view.get<const int>(entity[0u]), 0);
-            ASSERT_EQ(view.get<0u>(entity[0u]), 0);
-        } else if(entt == entity[2u]) {
-            ASSERT_EQ(std::get<0>(view.get(entity[2u])), 2);
-        }
+        ASSERT_EQ(view.get<const int>(entt), static_cast<int>(entt));
+        ASSERT_EQ(view.get<0u>(entt), static_cast<int>(entt));
+        ASSERT_EQ(std::get<0>(view.get(entt)), static_cast<int>(entt));
     }
 
     std::get<1>(storage).emplace(entity[0u]);
@@ -1163,12 +1160,9 @@ TEST(ViewMultiStorage, Exclude) {
     for(const auto entt: view) {
         ASSERT_TRUE(entt == entity[1u] || entt == entity[3u]);
 
-        if(entt == entity[1u]) {
-            ASSERT_EQ(std::get<0>(view.get(entity[1u])), 1);
-        } else if(entt == entity[3u]) {
-            ASSERT_EQ(view.get<const int>(entity[3u]), 3);
-            ASSERT_EQ(view.get<0u>(entity[3u]), 3);
-        }
+        ASSERT_EQ(view.get<const int>(entt), static_cast<int>(entt));
+        ASSERT_EQ(view.get<0u>(entt), static_cast<int>(entt));
+        ASSERT_EQ(std::get<0>(view.get(entt)), static_cast<int>(entt));
     }
 }
 
