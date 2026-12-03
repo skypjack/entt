@@ -59,7 +59,6 @@ struct new_delete_mixin: Type {
 struct empty_type {};
 
 struct aggregate_type {
-    [[nodiscard]] constexpr bool operator==(const aggregate_type &) const noexcept = default;
     [[nodiscard]] constexpr auto operator<=>(const aggregate_type &) const noexcept = default;
     int value{};
 };
