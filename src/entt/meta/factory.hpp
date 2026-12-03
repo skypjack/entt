@@ -389,8 +389,10 @@ public:
                     &meta_arg<type_list<stl::remove_cvref_t<data_type>>>,
                     &meta_arg<type_list<>>,
                     &internal::resolve<stl::remove_cvref_t<data_type>>,
-                    &meta_setter<element_type, Data>,
-                    &meta_getter<element_type, Data, Policy>});
+                    &internal::meta_setter<element_type, decltype(Data)>,
+                    &internal::meta_getter<element_type, decltype(Data), Policy>,
+                    &internal::meta_candidate_v<Data>,
+                    &internal::meta_candidate_v<Data>});
         } else {
             using data_type = stl::remove_pointer_t<decltype(Data)>;
 
@@ -410,8 +412,10 @@ public:
                     &meta_arg<type_list<stl::remove_cvref_t<data_type>>>,
                     &meta_arg<type_list<>>,
                     &internal::resolve<stl::remove_cvref_t<data_type>>,
-                    &meta_setter<element_type, Data>,
-                    &meta_getter<element_type, Data, Policy>});
+                    &internal::meta_setter<element_type, decltype(Data)>,
+                    &internal::meta_getter<element_type, decltype(Data), Policy>,
+                    &internal::meta_candidate_v<Data>,
+                    &internal::meta_candidate_v<Data>});
         }
 
         return *this;
@@ -469,8 +473,10 @@ public:
                     &meta_arg<type_list<>>,
                     &meta_arg<typename getter::args_type>,
                     &internal::resolve<stl::remove_cvref_t<typename getter::return_type>>,
-                    &meta_setter<element_type, Setter>,
-                    &meta_getter<element_type, Getter, Policy>});
+                    &internal::meta_setter<element_type, decltype(Setter)>,
+                    &internal::meta_getter<element_type, decltype(Getter), Policy>,
+                    &internal::meta_candidate_v<Setter>,
+                    &internal::meta_candidate_v<Getter>});
         } else {
             using setter = meta_function_helper_t<element_type, decltype(Setter)>;
 
@@ -485,8 +491,10 @@ public:
                     &meta_arg<typename setter::args_type>,
                     &meta_arg<typename getter::args_type>,
                     &internal::resolve<stl::remove_cvref_t<typename getter::return_type>>,
-                    &meta_setter<element_type, Setter>,
-                    &meta_getter<element_type, Getter, Policy>});
+                    &internal::meta_setter<element_type, decltype(Setter)>,
+                    &internal::meta_getter<element_type, decltype(Getter), Policy>,
+                    &internal::meta_candidate_v<Setter>,
+                    &internal::meta_candidate_v<Getter>});
         }
 
         return *this;

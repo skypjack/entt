@@ -22,6 +22,9 @@
 /*! @cond ENTT_INTERNAL */
 namespace entt::internal {
 
+template<auto Candidate>
+inline constexpr auto meta_candidate_v = Candidate;
+
 enum class meta_traits : stl::uint32_t {
     is_none = 0x0000,
     is_const = 0x0001,
@@ -94,8 +97,10 @@ struct meta_data_node {
     meta_type (*set_arg)(const meta_ctx &, const size_type) noexcept {};
     meta_type (*get_arg)(const meta_ctx &, const size_type) noexcept {};
     const meta_type_node &(*type)(const meta_context &) noexcept {};
-    bool (*set)(meta_handle, meta_any *const){};
-    meta_any (*get)(meta_handle, meta_any *const){};
+    bool (*set)(meta_handle &&, const void *, meta_any *const){};
+    meta_any (*get)(meta_handle &&, const void *, meta_any *const){};
+    const void *set_payload{};
+    const void *get_payload{};
     meta_custom_node custom{};
 };
 
