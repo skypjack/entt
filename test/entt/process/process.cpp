@@ -231,10 +231,16 @@ TEST(Process, NoUpdateAbort) {
 
 TEST(Process, AbortNextTick) {
     test_process<int> process{};
+    int value = 0;
 
-    process.tick(0);
+    process.tick(0, &value);
+
+    ASSERT_EQ(value, 1);
+
     process.abort();
-    process.tick(0);
+    process.tick(0, &value);
+
+    ASSERT_EQ(value, 1);
 
     ASSERT_FALSE(process.alive());
     ASSERT_FALSE(process.finished());
