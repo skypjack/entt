@@ -55,28 +55,30 @@ TEST_F(EntityCopy, SameRegistry) {
     auto &&custom = registry.storage<double>("custom"_hs);
 
     const auto src = registry.create();
+    const auto other = registry.create();
     const auto dst = registry.create();
 
-    custom.emplace(src, 1.);
+    custom.emplace(other, 1.);
     registry.emplace<int>(src, 2);
     registry.emplace<char>(src, 'c');
 
-    ASSERT_EQ(registry.storage<my_entity>().size(), 2u);
-    ASSERT_TRUE(custom.contains(src));
-    ASSERT_FALSE(custom.contains(dst));
+    ASSERT_EQ(registry.storage<my_entity>().size(), 3u);
+    ASSERT_TRUE(custom.contains(other));
+    ASSERT_EQ(custom.size(), 1u);
+
     ASSERT_TRUE((registry.all_of<int, char>(src)));
     ASSERT_FALSE((registry.any_of<int, char>(dst)));
 
     for(auto [id, storage]: registry.storage()) {
-        // discard the custom storage because why not, this is just an example after all
-        if(id != "custom"_hs && storage.contains(src)) {
+        if(storage.contains(src)) {
             storage.push(dst, storage.value(src));
         }
     }
 
-    ASSERT_EQ(registry.storage<my_entity>().size(), 2u);
-    ASSERT_TRUE(custom.contains(src));
+    ASSERT_EQ(registry.storage<my_entity>().size(), 3u);
     ASSERT_FALSE(custom.contains(dst));
+    ASSERT_EQ(custom.size(), 1u);
+
     ASSERT_TRUE((registry.all_of<int, char>(src)));
     ASSERT_TRUE((registry.all_of<int, char>(dst)));
 
