@@ -29,7 +29,7 @@ jobs:
         sudo apt update
         sudo apt install -y lcov
         IGNORE="gcov,gcov,mismatch,mismatch,inconsistent,inconsistent,negative,negative"
-        lcov -c -d . -o coverage.info --rc geninfo_unexecuted_blocks=1 --ignore-errors "$IGNORE"
+        lcov -c -d . -o coverage.info --rc branch_coverage=1 --rc no_exception_branch=1 --rc geninfo_unexecuted_blocks=1 --ignore-errors "$IGNORE"
         lcov -r coverage.info '/usr/*' '*/test/*' '*/build/*' -o coverage.info --ignore-errors "$IGNORE,unused,unused"
         lcov -l coverage.info --ignore-errors "$IGNORE"
     - name: Upload coverage to Codecov
