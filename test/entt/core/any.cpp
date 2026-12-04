@@ -108,6 +108,7 @@ TEST_F(Any, HasValueWithIncompleteType) {
 TEST_F(Any, TypeHashMismatch) {
     const entt::any any{std::in_place_type<test::type_hash_mismatch>};
 
+    ASSERT_EQ(any.info(), entt::type_id<test::type_hash_mismatch>());
     ASSERT_NE(entt::any_cast<test::type_hash_mismatch>(&any), nullptr);
 }
 
