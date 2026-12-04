@@ -211,11 +211,18 @@ TYPED_TEST(ReactiveMixin, OnConstructCallback) {
 
     pool.bind(registry);
     pool.template on_construct<test::empty, &TestFixture::template emplace<3u>>();
+    pool.template on_construct<test::other_empty, &TestFixture::template emplace<3u>>();
+
     registry.emplace<test::empty>(entity[0u]);
 
     ASSERT_TRUE(pool.empty());
 
     registry.emplace<test::empty>(entity[1u]);
+
+    ASSERT_EQ(pool.size(), 1u);
+    ASSERT_TRUE(pool.contains(entity[1u]));
+
+    registry.emplace<test::other_empty>(entity[1u]);
 
     ASSERT_EQ(pool.size(), 1u);
     ASSERT_TRUE(pool.contains(entity[1u]));
@@ -284,7 +291,10 @@ TYPED_TEST(ReactiveMixin, OnUpdateCallback) {
 
     pool.bind(registry);
     pool.template on_update<test::empty, &TestFixture::template emplace<3u>>();
+    pool.template on_update<test::other_empty, &TestFixture::template emplace<3u>>();
+
     registry.insert<test::empty>(entity.begin(), entity.end());
+    registry.insert<test::other_empty>(entity.begin(), entity.end());
     registry.patch<test::empty>(entity[0u]);
 
     ASSERT_TRUE(pool.empty());
@@ -294,12 +304,15 @@ TYPED_TEST(ReactiveMixin, OnUpdateCallback) {
     ASSERT_EQ(pool.size(), 1u);
     ASSERT_TRUE(pool.contains(entity[1u]));
 
+    registry.patch<test::other_empty>(entity[1u]);
+
+    ASSERT_EQ(pool.size(), 1u);
+    ASSERT_TRUE(pool.contains(entity[1u]));
+
     pool.clear();
-    registry.clear<test::empty>();
 
     ASSERT_TRUE(pool.empty());
 
-    registry.insert<test::empty>(entity.begin(), entity.end());
     registry.patch<test::empty>(entity[0u]);
     registry.patch<test::empty>(entity[1u]);
 
@@ -362,12 +375,20 @@ TYPED_TEST(ReactiveMixin, OnDestroyCallback) {
 
     pool.bind(registry);
     pool.template on_destroy<test::empty, &TestFixture::template emplace<3u>>();
+    pool.template on_destroy<test::other_empty, &TestFixture::template emplace<3u>>();
+
     registry.insert<test::empty>(entity.begin(), entity.end());
+    registry.insert<test::other_empty>(entity.begin(), entity.end());
     registry.erase<test::empty>(entity[0u]);
 
     ASSERT_TRUE(pool.empty());
 
     registry.erase<test::empty>(entity[1u]);
+
+    ASSERT_EQ(pool.size(), 1u);
+    ASSERT_TRUE(pool.contains(entity[1u]));
+
+    registry.erase<test::other_empty>(entity[1u]);
 
     ASSERT_EQ(pool.size(), 1u);
     ASSERT_TRUE(pool.contains(entity[1u]));
