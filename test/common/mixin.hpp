@@ -1,6 +1,7 @@
 #ifndef ENTT_COMMON_MIXIN_HPP
 #define ENTT_COMMON_MIXIN_HPP
 
+#include <entt/config/config.h>
 #include <entt/core/any.hpp>
 #include <entt/entity/fwd.hpp>
 
@@ -14,9 +15,9 @@ class assure_loop_mixin: public Type {
     using registry_type = entt::basic_registry<typename underlying_type::entity_type, typename underlying_type::base_type::allocator_type>;
 
     void bind_any(entt::any value) noexcept override {
-        if(auto *owner = entt::any_cast<registry_type>(&value); owner) {
-            owner->template storage<int>();
-        }
+        auto *owner = entt::any_cast<registry_type>(&value);
+        ENTT_ASSERT(owner != nullptr, "Not a registry");
+        owner->template storage<int>();
     }
 
 public:
