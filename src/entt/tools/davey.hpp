@@ -77,12 +77,12 @@ static void present_element(meta_any obj, entt::meta_type type, auto on_entity) 
                 } else {
                     ImGui::Text("%s: %s", label, unknown);
                 }
+            } else if(type.info() == type_id<float>()) {
+                ImGui::Text("%s: %f", label, elem.template cast<float>());
+            } else if(type.info() == type_id<double>()) {
+                ImGui::Text("%s: %f", label, elem.template cast<double>());
             } else {
-                if(elem.template allow_cast<double>()) {
-                    ImGui::Text("%s: %f", label, elem.template cast<double>());
-                } else {
-                    ImGui::Text("%s: %s", label, unknown);
-                }
+                ImGui::Text("%s: %s", label, unknown);
             }
         } else if(type.is_pointer_like()) {
             if(auto deref = *obj; deref) {
