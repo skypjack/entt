@@ -732,7 +732,7 @@ also accepts its arguments in the form of a tuple-like type, so as to complete
 the offer:
 
 ```cpp
-constexpr bool result = entt::is_applicable<Func, std::tuple<a_type, another_type>>;
+constexpr bool result = entt::is_applicable_v<Func, std::tuple<a_type, another_type>>;
 ```
 
 This trait is built on top of `std::is_invocable` and does nothing but unpack a

@@ -548,7 +548,7 @@ type while `clear` is used to disconnect all listeners at once:
 emitter.erase<my_event>();
 
 // resets all listeners
-emitter.clear()
+emitter.clear();
 ```
 
 To send an event to the listener registered on a given type, the `publish`
