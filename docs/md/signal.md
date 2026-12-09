@@ -27,8 +27,8 @@ allocations under the hood and this could be problematic sometimes. Furthermore,
 it solves a problem but may not adapt well to other requirements that may arise
 from time to time.
 
-In case that the flexibility and power of an `std::function` is not required or
-if the price to pay for them is too high, `EnTT` offers a complete set of
+In case the flexibility and power of an `std::function` is not required or if
+the price to pay for them is too high, `EnTT` offers a complete set of
 lightweight classes to solve the same and many other problems.
 
 # Delegate
@@ -37,8 +37,8 @@ A delegate can be used as a general purpose invoker with no memory overhead for
 free functions, lambdas and members provided along with an instance on which to
 invoke them.<br/>
 It does not claim to be a drop-in replacement for an `std::function`, so do not
-expect to use it whenever an `std::function` fits well. That said, it is most
-likely even a better fit than an `std::function` in a lot of cases, so expect to
+expect to use it whenever an `std::function` fits well. That said, it is even
+most likely a better fit than an `std::function` in a lot of cases, so expect to
 use it quite a lot anyway.
 
 The interface is trivial. It offers a default constructor to create empty
@@ -49,7 +49,7 @@ entt::delegate<int(int)> delegate{};
 ```
 
 What is needed to create an instance is to specify the type of the function the
-delegate _accepts_, that is the signature of the functions it models.<br/>
+delegate _accepts_, that is, the signature of the functions it models.<br/>
 However, attempting to use an empty delegate by invoking its function call
 operator results in undefined behavior or most likely a crash.
 
@@ -75,9 +75,9 @@ The delegate class also accepts data members, if needed. In this case, the
 function type of the delegate is such that the parameter list is empty and the
 value of the data member is at least convertible to the return type.
 
-Free functions having type equivalent to `void(T &, args...)` are accepted as
+Free functions having a type equivalent to `void(T &, args...)` are accepted as
 well. The first argument `T &` is considered a payload, and the function will
-receive it back every time it is invoked. In other terms, this works just fine
+receive it back every time it is invoked. In other words, this works just fine
 with the above definition:
 
 ```cpp
@@ -119,7 +119,7 @@ means of the `entt::connect_arg` variable template:
 entt::delegate<int(int)> func{entt::connect_arg<&f>};
 ```
 
-Aside `connect`, a `disconnect` counterpart is not provided. Instead, there
+Aside from `connect`, a `disconnect` counterpart is not provided. Instead, there
 exists a `reset` member function to use to clear a delegate.<br/>
 To know if a delegate is empty, it can be used explicitly in every conditional
 statement:
@@ -254,9 +254,9 @@ particular delegate through its descriptive _traits_ instead.
 # Signals
 
 Signal handlers work with references to classes, function pointers, and pointers
-to members. Listeners can be any kind of objects, and users are in charge of
+to members. Listeners can be any kind of object, and users are in charge of
 connecting and disconnecting them from a signal to avoid crashes due to
-different lifetimes. On the other side, performance should not be affected that
+different lifetimes. On the other hand, performance should not be affected that
 much by the presence of such a signal handler.<br/>
 Signals make use of delegates internally, and therefore they undergo the same
 rules and offer similar functionalities. It may be a good idea to consult the
@@ -265,14 +265,14 @@ documentation of the `delegate` class for further information.
 A signal handler can be used as a private data member without exposing any
 _publish_ functionality to the clients of a class.<br/>
 The basic idea is to impose a clear separation between the signal itself and the
-`sink` class, that is a tool to be used to connect and disconnect listeners on
+`sink` class, that is, a tool to be used to connect and disconnect listeners on
 the fly.
 
 The API of a signal handler is straightforward. If a collector is supplied to
 the signal when something is published, all the values returned by its listeners
 are literally _collected_ and used later by the caller. Otherwise, the class
 works just like a plain signal that emits events from time to time.<br/>
-To create instances of signal handlers it is sufficient to provide the type of
+To create instances of signal handlers, it is sufficient to provide the type of
 function to which they refer:
 
 ```cpp
@@ -321,7 +321,7 @@ signal. As long as a listener can be invoked with the given arguments to yield a
 result that is convertible to the given return type, everything works just
 fine.<br/>
 In all cases, the `connect` member function returns by default a `connection`
-object to be used as an alternative to break a connection by means of its
+object to be used as an alternative way to break a connection by means of its
 `release` member function.<br/>
 A `scoped_connection` can also be created from a connection. In this case, the
 link is broken automatically as soon as the object goes out of scope.
@@ -448,8 +448,8 @@ dispatcher.trigger(an_event{42});
 dispatcher.trigger(another_event{});
 ```
 
-Listeners are invoked immediately, order of execution is not guaranteed. This
-method can be used to push around urgent messages like an _is terminating_
+Listeners are invoked immediately; order of execution is not guaranteed. This
+method can be used to pass around urgent messages like an _is terminating_
 notification on a mobile app.
 
 On the other hand, the `enqueue` member function queues messages together and
@@ -499,7 +499,7 @@ real (elegant) way to avoid it.
 
 # Event emitter
 
-A general purpose event emitter thought mainly for those cases where it comes to
+A general purpose event emitter designed mainly for those cases when it comes to
 working with asynchronous stuff.<br/>
 Originally designed to fit the requirements of
 [`uvw`](https://github.com/skypjack/uvw) (a wrapper for `libuv` written in
@@ -573,5 +573,5 @@ if(emitter.contains<my_event>()) {
 ```
 
 This class introduces a _nice-to-have_ model based on events and listeners.<br/>
-More in general, it is a handy tool when the derived classes _wrap_ asynchronous
+More generally, it is a handy tool when the derived classes _wrap_ asynchronous
 operations, but it is not limited to such uses.

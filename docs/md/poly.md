@@ -37,7 +37,7 @@ of allocations, avoiding them altogether where possible.
 ## Other libraries
 
 There are some very interesting libraries regarding static polymorphism.<br/>
-The ones that I like more are:
+The ones that I like most are:
 
 * [`dyno`](https://github.com/ldionne/dyno): runtime polymorphism done right.
 * [`Poly`](https://github.com/facebook/folly/blob/master/folly/docs/Poly.md):
@@ -142,7 +142,7 @@ struct Drawable: entt::type_list<void()> {
 ```
 
 Again, parameters and return values other than `void` are allowed. Also, the
-function type must be const when the method to bind to it is const:
+function type must be const when the method bound to it is const:
 
 ```cpp
 struct Drawable: entt::type_list<bool(int) const> {
@@ -219,7 +219,7 @@ Refer to the inline documentation for more details.
 
 # Inheritance
 
-_Concept inheritance_ is straightforward due to how poly looks like in `EnTT`.
+_Concept inheritance_ is straightforward due to how poly looks in `EnTT`.
 Therefore, it is quite easy to build hierarchies of concepts if necessary.<br/>
 The only constraint is that all concepts in a hierarchy must belong to the same
 _family_, that is, they must be either all deduced or all defined.
@@ -261,7 +261,7 @@ entt::type_list<Type...> as_type_list(const entt::type_list<Type...> &);
 ```
 
 The definition is not strictly required, since the function is only used through
-a `decltype` as it follows:
+a `decltype` as follows:
 
 ```cpp
 struct DrawableAndErasable: entt::type_list_cat_t<
@@ -273,7 +273,7 @@ struct DrawableAndErasable: entt::type_list_cat_t<
 
 Similar to above, `type_list_cat_t` is used to concatenate the underlying static
 virtual table with the new function types.<br/>
-Everything else is the same as already shown instead.
+Everything else is the same as already shown.
 
 # Static polymorphism in the wild
 
@@ -342,9 +342,9 @@ entt::basic_poly<Drawable, sizeof(double[4]), alignof(double[4])>
 
 The default size is `sizeof(double[2])`, which seems like a good compromise
 between a buffer that is too large and one unable to hold anything larger than
-an integer. The alignment requirement is optional, and by default such that it
-is the most stringent (the largest) for any object whose size is at most equal
-to the one provided.<br/>
+an integer. The alignment requirement is optional, and by default it is the most
+stringent (the largest) for any object whose size is at most equal to the one
+provided.<br/>
 It is worth noting that providing a size of 0 (which is an accepted value in all
 respects) will force the system to dynamically allocate the contained objects in
 all cases.

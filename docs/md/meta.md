@@ -84,8 +84,8 @@ meta types:
 entt::meta_factory<my_type>{"reflected_type"_hs};
 ```
 
-By doing this, the type based lookup no longer finds the specified meta type.
-Instead, only the identifier based lookup returns with success.<br/>
+By doing this, the type-based lookup no longer finds the specified meta type.
+Instead, only the identifier-based lookup returns with success.<br/>
 For the same reason, it is also possible to create multiple meta types for the
 same C++ type.
 
@@ -109,7 +109,7 @@ generally used to create the following:
 * _Constructors_. A constructor is assigned to a reflected type by specifying
   its _list of arguments_. Free functions are also accepted if the return type
   is the expected one. From a client perspective, nothing changes between a free
-  function or an actual constructor:
+  function and an actual constructor:
 
   ```cpp
   entt::meta_factory<my_type>{}.ctor<int, char>().ctor<&factory>();
@@ -190,7 +190,7 @@ The purpose is to add some feature on top of those already present, so as to
 integrate it with the meta type system without having to duplicate the code.
 
 The API is very similar to that of the `any` type. The class `meta_any` _wraps_
-many of the feature to infer a meta node, before forwarding some or all of the
+many of the features to infer a meta node, before forwarding some or all of the
 arguments to the underlying storage.<br/>
 Among the few relevant differences, `meta_any` adds support for containers and
 pointer-like types, while `any` does not.<br/>
@@ -288,7 +288,7 @@ if(auto func = entt::resolve<my_type>().func("member"_hs); func) {
 }
 ```
 
-Furthermore, all of them (and a few more, like meta basis) are returned by a
+Furthermore, all of them (and a few more, like meta bases) are returned by a
 bunch of overloads that provide the caller with iterable ranges of top-level
 elements. As an example:
 
@@ -386,7 +386,7 @@ if(any.type().is_sequence_container()) {
 }
 ```
 
-Proxy object for associative containers are accessed in the same way by calling
+Proxy objects for associative containers are accessed in the same way by
 `as_associative_container` instead.<br/>
 It is not necessary to perform a double check actually. Instead, it is enough to
 query the meta type or verify that the proxy object is valid. In fact, proxies
@@ -443,7 +443,7 @@ to case. In particular:
 
   This function returns a meta iterator pointing to the inserted element and a
   boolean value to indicate whether the operation was successful or not. A call
-  to `insert` may silently fail in case of fixed size containers or whether the
+  to `insert` may silently fail in case of fixed size containers or if the
   arguments are not at least convertible to the required types.<br/>
   Since meta iterators are contextually convertible to bool, users can rely on
   them to know if the operation failed on the actual container or upstream, for
@@ -631,7 +631,7 @@ In general, _dereferencing_ a pointer-like type boils down to a `*ptr`. However,
 
 * When not in control of the type's namespace, it is possible to inject into the
   `entt` namespace a specialization of the `adl_meta_pointer_like` class
-  template to bypass the adl lookup as a whole:
+  template to bypass the ADL lookup as a whole:
 
   ```cpp
   template<typename Type>
@@ -716,8 +716,8 @@ entt::meta_factory<int>{}
     .conv<double>();
 ```
 
-Repeated for each type eligible to undergo this type of conversions. This is
-both error-prone and repetitive.<br/>
+Repeated for each type eligible to undergo this type of conversion. This is both
+error-prone and repetitive.<br/>
 Similarly, the language allows users to silently convert unscoped enums to their
 underlying types and offers what it takes to do the same for scoped enums. It
 would result in the following if it were to be done explicitly:
@@ -787,7 +787,7 @@ entt::meta_any any = entt::resolve(id).from_void(element);
 ```
 
 Unfortunately, it is not possible to check the actual type. Therefore, this call
-can be considered as a _static cast_ with all its _problems_.<br/>
+can be considered a _static cast_ with all its _problems_.<br/>
 On the other hand, the ability to construct a `meta_any` from an opaque pointer
 opens the door to some pretty interesting uses that are worth exploring.
 
@@ -1049,9 +1049,9 @@ entt::meta_type type = entt::resolve(context, "reflected_type"_hs)
 
 More generally, when using externally managed contexts, it is always required to
 provide the system with the context to use, at least at the _entry point_.<br/>
-For example, once the `meta_type` instant is obtained, it is no longer necessary
-to pass the context around as the meta type takes the information with it and
-eventually propagates it to all its parts.<br/>
+For example, once the `meta_type` instance is obtained, it is no longer
+necessary to pass the context around as the meta type takes the information with
+it and eventually propagates it to all its parts.<br/>
 On the other hand, it is necessary to instruct the library on where meta types
 are to be fetched when `meta_any`s and `meta_handle`s are constructed, a factory
 created or a meta type resolved.

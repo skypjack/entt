@@ -9,14 +9,14 @@
 # Introduction
 
 Usually, service locators are tightly bound to the services they expose. It is
-hard to define a general purpose solution.<br/>
+hard to define a general-purpose solution.<br/>
 This tiny class tries to fill the gap and gets rid of the burden of defining a
 different specific locator for each application.
 
 # Service locator
 
 The service locator API tries to mimic that of `std::optional` and adds some
-extra functionalities on top of it such as allocator support.<br/>
+extra functionality on top of it such as allocator support.<br/>
 There are a couple of functions to set up a service, namely `emplace` and
 `allocate_emplace`:
 
@@ -33,7 +33,7 @@ Once a service is set up, it is retrieved using the `value` function:
 interface &service = entt::locator<interface>::value();
 ```
 
-Since the service may not be set (and therefore this function may result in an
+Since the service may not be set (and therefore this function may result in
 undefined behavior), the `has_value` and `value_or` functions are also available
 to test a service locator and to get a fallback service in case there is none:
 

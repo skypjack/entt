@@ -42,12 +42,12 @@ provide a useful starting point.
 
 The runtime reflection system deserves a special mention when it comes to using
 it across boundaries.<br/>
-Since it is linked already to a static context to which the elements are
+Since it is already linked to a static context to which the elements are
 attached and different contexts do not relate to each other, they must be
 _shared_ to allow the use of meta types across boundaries.
 
-Fortunately, sharing a context is also trivial to do. First of all, the local
-one is acquired in the main space:
+Fortunately, sharing a context is also trivial. First of all, the local one is
+acquired in the main space:
 
 ```cpp
 auto handle = entt::locator<entt::meta_ctx>::handle();
@@ -60,13 +60,13 @@ thus discarding or storing aside the local one:
 entt::locator<entt::meta_ctx>::reset(handle);
 ```
 
-From now on, both spaces refer to the same context and to it are all new meta
-types attached, no matter where they are created.<br/>
-Note that _replacing_ the main context does not also propagate changes across
+From now on, both spaces refer to the same context and all new meta types are
+attached to it, no matter where they are created.<br/>
+Note that _replacing_ the main context does not propagate changes across
 boundaries. In other words, replacing a context results in the decoupling of the
 two sides and therefore a divergence in the contents.
 
-## Memory Management
+## Memory management
 
 There is another subtle problem due to memory management that can lead to
 headaches.<br/>
@@ -87,5 +87,5 @@ To overcome the risk, it is recommended to use well-defined interfaces that make
 fundamental types pass through the boundaries, isolating the instances of the
 `EnTT` classes from time to time and as appropriate.<br/>
 Refer to the test suite for some examples, read the documentation available
-online about this type of issues or consult someone who has already had such
+online about this type of issue or consult someone who has already had such
 experiences to avoid problems.

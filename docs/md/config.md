@@ -4,7 +4,7 @@
 
 * [Introduction](#introduction)
 * [Definitions](#definitions)
-  * [ENTT_USE_STL](#entt_use_stl) 
+  * [ENTT_USE_STL](#entt_use_stl)
   * [ENTT_NO_EXCEPTION](#entt_no_exception)
   * [ENTT_USE_ATOMIC](#entt_use_atomic)
   * [ENTT_ID_TYPE](#entt_id_type)
@@ -45,7 +45,7 @@ variable explicitly. However, it's still possible if desired.
 Define this variable without assigning any value to it to turn off exception
 handling in `EnTT`.<br/>
 This is roughly equivalent to setting the compiler flag `-fno-exceptions` but is
-also limited to this library only.
+limited to this library only.
 
 ## ENTT_USE_ATOMIC
 
@@ -66,20 +66,20 @@ default type if necessary.
 ## ENTT_SPARSE_PAGE
 
 It is known that the ECS module of `EnTT` is based on _sparse sets_. What is
-less known perhaps is that the sparse arrays are paged to reduce memory
+less known, perhaps, is that the sparse arrays are paged to reduce memory
 usage.<br/>
-Default size of pages (that is, the number of elements they contain) is 4096 but
-users can adjust it if appropriate. In all cases, the chosen value **must** be a
-power of 2.
+The default size of pages (that is, the number of elements they contain) is
+4096, but users can adjust it if appropriate. In all cases, the chosen value
+**must** be a power of 2.
 
 ## ENTT_PACKED_PAGE
 
-As it happens with sparse arrays, packed arrays are also paginated. However, in
-this case the aim is not to reduce memory usage but to have pointer stability
-upon component creation.<br/>
-Default size of pages (that is, the number of elements they contain) is 1024 but
-users can adjust it if appropriate. In all cases, the chosen value **must** be a
-power of 2.
+As with sparse arrays, packed arrays are also paginated. However, in this case
+the aim is not to reduce memory usage but to have pointer stability upon
+component creation.<br/>
+The default size of pages (that is, the number of elements they contain) is
+1024, but users can adjust it if appropriate. In all cases, the chosen value
+**must** be a power of 2.
 
 ## ENTT_ASSERT
 
@@ -110,7 +110,7 @@ other variables and is therefore meant to disable all controls no matter what.
 
 In order to reduce memory consumption and increase performance, empty types are
 never instantiated nor stored by the ECS module of `EnTT`.<br/>
-Use this variable to treat these types like all others and therefore to create a
+Use this variable to treat these types like all others and therefore to create
 dedicated storage for them.
 
 ## ENTT_NO_MIXIN

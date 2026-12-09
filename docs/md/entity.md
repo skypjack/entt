@@ -77,7 +77,7 @@ used mostly in game development.
 ## Type-less and bitset-free
 
 The library implements a sparse set based model that does not require users to
-specify the set of components neither at compile-time nor at runtime.<br/>
+specify the set of components either at compile-time or at runtime.<br/>
 This is why users can instantiate the core class simply like:
 
 ```cpp
@@ -97,7 +97,7 @@ When the time comes, just use it and that is all.
 
 The ECS module (as well as the rest of the library) is designed as a set of
 containers that are used as needed, just like a vector or any other container.
-It does not attempt in any way to take over on the user codebase, nor to control
+It does not attempt in any way to take over the user codebase, nor to control
 its main loop or process scheduling.<br/>
 Unlike other more or less well known models, it also makes use of independent
 pools that are extended via _static mixins_. The built-in signal support is an
@@ -115,9 +115,9 @@ between performance and memory usage. The faster it is, the more memory it uses.
 Even worse, some approaches tend to heavily affect other functionalities like
 the construction and destruction of components to favor iterations, even when it
 is not strictly required. In fact, slightly worse performance along non-critical
-paths are the right price to pay to reduce memory usage and have overall better
+paths is the right price to pay to reduce memory usage and have overall better
 performance.<br/>
-`EnTT` follows a completely different approach. It gets the best out from the
+`EnTT` follows a completely different approach. It gets the best out of the
 basic data structures and gives users the possibility to pay more for higher
 performance where needed.
 
@@ -126,7 +126,7 @@ performance where needed.
 As a rule of thumb, a `T **` pointer (or whatever a custom pool returns) is
 always available to directly access all the instances of a given component type
 `T`.<br/>
-This is one of the corner stones of the library. Many of the tools offered are
+This is one of the cornerstones of the library. Many of the tools offered are
 designed around this need and give the possibility to get this information.
 
 # Vademecum
@@ -135,7 +135,7 @@ The `entt::entity` type implements the concept of _entity identifier_. An entity
 (the _E_ of an _ECS_) is an opaque element to use as-is. Inspecting it is not
 recommended since its format can change in future.<br/>
 Components (the _C_ of an _ECS_) are of any type, without any constraints, not
-even that of being movable. No need to register them nor their types.<br/>
+even that of being movable. No need to register them or their types.<br/>
 Systems (the _S_ of an _ECS_) are plain functions, functors, lambdas and so on.
 They do not need to be announced and have no other requirements.
 
@@ -154,7 +154,7 @@ alias `entt::registry` for `entt::basic_registry<entt::entity>`.
 
 Entities are represented by _entity identifiers_. An entity identifier contains
 information about the entity itself and its version.<br/>
-User defined identifiers can be enum classes or class types that define an
+User-defined identifiers can be enum classes or class types that define an
 `entity_type` member of type `std::uint32_t` or `std::uint64_t`.
 
 A registry is used both to construct and to destroy entities:
@@ -177,7 +177,8 @@ auto view = registry.view<a_component, another_component>();
 registry.destroy(view.begin(), view.end());
 ```
 
-In addition to offering an overload to force the version upon destruction.<br/>
+The `destroy` member function also offers an overload to force the version upon
+destruction.<br/>
 This function removes all components from an entity before releasing it. There
 also exists a _lighter_ alternative that does not query component pools, for use
 with orphaned entities:
@@ -244,7 +245,7 @@ The `insert` member function works with _ranges_ and is used to:
   ```
 
 * Assign a set of components to the entities when a range is provided (the
-  length of the range of components **must** be the same of that of entities):
+  length of the range of components **must** be the same as that of entities):
 
   ```cpp
   // first and last specify the range of entities, instances points to the first element of the range of components
@@ -297,9 +298,9 @@ member function template is the way to go:
 registry.erase<position>(entity);
 ```
 
-When in doubt whether the entity owns the component, use the `remove` member
-function instead. It behaves similarly to `erase` but it drops the component if
-and only if it exists, otherwise it returns safely to the caller:
+When in doubt about whether the entity owns the component, use the `remove`
+member function instead. It behaves similarly to `erase` but it drops the
+component if and only if it exists, otherwise it returns safely to the caller:
 
 ```cpp
 registry.remove<position>(entity);
@@ -400,11 +401,11 @@ There are also some limitations on what a listener can and cannot do:
 
 * Assigning and removing components from within the body of a listener that
   observes the destruction of instances of a given type should be avoided. It
-  can lead to undefined behavior in some cases. This type of listeners is
+  can lead to undefined behavior in some cases. This type of listener is
   intended to provide users with an easy way to perform cleanup and nothing
   more.
 
-Please, refer to the documentation of the signal class to know about all the
+Please refer to the documentation of the signal class to know about all the
 features it offers.<br/>
 There are many useful but less known functionalities that are not described
 here, such as the connection objects or the possibility to attach listeners with
@@ -428,8 +429,8 @@ struct my_type {
 ```
 
 As soon as a storage is created for such a defined type, these functions are
-associated with the respective signals. The function name is self-explanatory of
-the target signal.
+associated with the respective signals. The function name is self-explanatory
+with respect to the target signal.
 
 ### Entity lifecycle
 
@@ -483,7 +484,7 @@ the various elements as appropriate.
 Signals are the basic tools to construct reactive systems, even if they are not
 enough on their own. `EnTT` tries to take another step in that direction with
 its _reactive mixin_.<br/>
-In order to explain what reactive systems are, this is a slightly revised quote
+In order to explain what reactive systems are, here is a slightly revised quote
 from the documentation of the library that first introduced this tool,
 [Entitas](https://github.com/sschmid/Entitas-CSharp):
 
@@ -494,7 +495,7 @@ from the documentation of the library that first introduced this tool,
 
 In `EnTT`, this means iterating over a reduced set of entities and components
 than what would otherwise be returned from a view or group.<br/>
-On these words, however, the similarities with the proposal of `Entitas` also
+With these words, however, the similarities with the proposal of `Entitas` also
 end. The rules of the language and the design of the library obviously impose
 and allow different things.
 
@@ -510,8 +511,8 @@ reactive_storage storage{};
 storage.bind(registry);
 ```
 
-In this case, it must be provided with a reference registry for subsequent
-operations.<br/>
+In this case, it must be provided with a reference to the registry for
+subsequent operations.<br/>
 Alternatively, when using the value type provided by `EnTT`, it is also possible
 to create a reactive storage directly inside a registry:
 
@@ -542,8 +543,8 @@ storage
 
 It goes without saying that it is possible to observe multiple events of the
 same type or of different types with the same storage.<br/>
-For example, to know which entities have been assigned or updated a component of
-a certain type:
+For example, to know which entities have been assigned or updated with a
+component of a certain type:
 
 ```cpp
 storage
@@ -555,7 +556,7 @@ Note that all configurations are in _or_ and never in _and_. Therefore, to track
 entities that have been assigned two different components, there are a couple of
 options:
 
-* Create two reactive storage, then combine them in a view:
+* Create two reactive storages, then combine them in a view:
 
   ```cpp
   first_storage.on_construct<position>();
@@ -683,8 +684,8 @@ There are two functions that respond to slightly different needs:
   });
   ```
 
-  There also exists the possibility to use a custom sort function object for
-  when the usage pattern is known.
+  There also exists the possibility to use a custom sort function object when
+  the usage pattern is known.
 
 * Components are sorted according to the order imposed by another component:
 
@@ -930,8 +931,8 @@ resources). The _constness_ of a type also dictates its access mode (RO/RW). In
 turn, this affects the resulting graph, since it influences the possibility of
 launching tasks in parallel.<br/>
 As for the registry, if a function does not explicitly request it or requires a
-constant reference to it, it is considered a read-only access. Otherwise, it is
-considered as read-write access. All functions have the registry among their
+constant reference to it, it is considered read-only access. Otherwise, it is
+considered read-write access. All functions have the registry among their
 resources.
 
 When registering a function, users can also require resources that are not in
@@ -942,8 +943,7 @@ parameters:
 organizer.emplace<&free_function, position, velocity>("func");
 ```
 
-Similarly, users can override the access mode of a type again via template
-parameters:
+Similarly, users can override the access mode of a type via template parameters:
 
 ```cpp
 organizer.emplace<&free_function, const renderable>("func");
@@ -976,7 +976,7 @@ following features:
 * `name`: the name associated with the given vertex if any, a null pointer
   otherwise.
 
-* `callback`: a pointer to the function to execute and whose function type is
+* `callback`: a pointer to the function to execute, whose function type is
   `void(const void *, entt::registry &)`.
 
 * `data`: optional data to provide to the callback.
@@ -997,15 +997,15 @@ for(auto &&node: graph) {
 }
 ```
 
-The actual scheduling of the tasks is the responsibility of the user, who can
-use the preferred tool.
+The actual scheduling of the tasks is the responsibility of the users, who can
+use their preferred tool.
 
 ## Context variables
 
 Each registry has a _context_ associated with it, which is an `any` object map
 accessible by both type and _name_ for convenience. The _name_ is not really a
 name though. In fact, it is a numeric id of type `id_type` used as a key for the
-variable. Any value is accepted, even runtime ones.<br/>
+variable. Any value is accepted, even a runtime one.<br/>
 The context is returned via the `ctx` functions and offers a minimal set of
 features including the following:
 
@@ -1089,20 +1089,20 @@ possible to assign them a _name_.
 
 ## Snapshot: complete vs continuous
 
-This module comes with bare minimum support for serialization.<br/>
-It does not convert components to bytes directly, there was not the need of
-another tool for serialization out there. Instead, it accepts an opaque object
-with a suitable interface (namely an _archive_) to serialize its internal data
+This module comes with the bare minimum support for serialization.<br/>
+It does not convert components to bytes directly. There was no need for another
+tool for serialization out there. Instead, it accepts an opaque object with a
+suitable interface (namely an _archive_) to serialize its internal data
 structures and restore them later. The way types and instances are converted to
-a bunch of bytes is completely in charge to the archive and thus to final users.
+a bunch of bytes is completely up to the archive and thus to final users.
 
 The goal of the serialization part is to allow users to make both a dump of the
-entire registry or a narrower snapshot, that is to select only the components in
-which they are interested.<br/>
+entire registry and a narrower snapshot, that is, to select only the components
+in which they are interested.<br/>
 Intuitively, the use cases are different. As an example, the first approach is
 suitable for local save/restore functionalities while the latter is suitable for
-creating client-server applications and for transferring somehow parts of the
-representation side to side.
+creating client-server applications and for somehow transferring parts of the
+representation from side to side.
 
 To take a snapshot of a registry, use the `snapshot` class:
 
@@ -1129,7 +1129,7 @@ entt::snapshot{registry}.get<a_component>(output, "other"_hs);
 
 There exists another version of the `get` member function that accepts a range
 of entities to serialize. It can be used to _filter_ out those entities that
-should not be serialized for some reasons:
+should not be serialized for some reason:
 
 ```cpp
 const auto view = registry.view<serialize>();
@@ -1140,9 +1140,9 @@ entt::snapshot{registry}
     .get<another_component>(output, view.begin(), view.end());
 ```
 
-Once a snapshot is created, there exist mainly two _ways_ to load it: as a whole
+Once a snapshot is created, there mainly exist two _ways_ to load it: as a whole
 and in a kind of _continuous mode_.<br/>
-The following sections describe both loaders and archives in details.
+The following sections describe both loaders and archives in detail.
 
 ### Snapshot loader
 
@@ -1186,8 +1186,8 @@ than one snapshot in a sort of _continuous loading_ that updates the destination
 one step at a time.<br/>
 Identifiers that entities originally had are not transferred to the target.
 Instead, the loader maps remote identifiers to local ones while restoring a
-snapshot. Wrapping the archive is a convenient way of updating identifiers that
-are part of components automatically (see the example below).<br/>
+snapshot. Wrapping the archive is a convenient way of automatically updating
+identifiers that are part of components (see the example below).<br/>
 Another difference with the snapshot loader is that the continuous loader has an
 internal state that must persist over time. Therefore, there is no reason to
 limit its lifetime to that of a temporary object:
@@ -1257,7 +1257,7 @@ In particular:
   void operator()(std::underlying_type_t<entt::entity>);
   ```
 
-  In addition, an archive accepts (const) references to the types of component
+  In addition, an archive accepts (const) references to the types of components
   to serialize. Therefore, given a type `T`, the archive offers a function call
   operator with the following signature:
 
@@ -1277,7 +1277,7 @@ In particular:
 
   Where `entt::entity` is the type of the entities used by the registry. Each
   time the function is invoked, the archive reads the next element from the
-  underlying storage and copies it in the given variable.<br/>
+  underlying storage and copies it into the given variable.<br/>
   All member functions of a loader class also make an initial call to read the
   _size_ of the set they are going to load. In this case, the expected function
   type for the function call operator is:
@@ -1286,7 +1286,7 @@ In particular:
   void operator()(std::underlying_type_t<entt::entity> &);
   ```
 
-  In addition, an archive accepts references to the types of component to
+  In addition, an archive accepts references to the types of components to
   restore. Therefore, given a type `T`, the archive contains a function call
   operator with the following signature:
 
@@ -1295,7 +1295,7 @@ In particular:
   ```
 
   Every time this operator is invoked, the archive reads the next element from
-  the underlying storage and copies it in the given variable.
+  the underlying storage and copies it into the given variable.
 
 ### One example to rule them all
 
@@ -1351,7 +1351,7 @@ struct transform {
 The `component_traits` class template takes care of _extracting_ the properties
 from the supplied type.<br/>
 Plus, it can be specialized and constrained with a concept to further customize
-it on a per type or per feature basis.
+it on a per-type or per-feature basis.
 
 ## Empty type optimization
 
@@ -1364,14 +1364,14 @@ mentioning.
 When an empty type is detected, it is not instantiated by default. Therefore,
 only the entities to which it is assigned are made available. There does not
 exist a way to _get_ empty types from a storage or a registry. Views and groups
-never return their instances too (for example, during a call to `each`).<br/>
+never return their instances either (for example, during a call to `each`).<br/>
 On the other hand, iterations are faster because only the entities to which the
 type is assigned are considered. Moreover, less memory is used, mainly because
 there does not exist any instance of the component, no matter how many entities
 it is assigned to.
 
-More in general, none of the features offered by the library are affected, but
-for the ones that require to return actual instances.<br/>
+More generally, none of the features offered by the library are affected, but
+for the ones that require returning actual instances.<br/>
 This optimization is disabled by defining the `ENTT_NO_ETO` macro. In this case,
 empty types are treated like all other types. Setting a page size at component
 level via the `component_traits` class template is another way to disable this
@@ -1379,22 +1379,22 @@ optimization selectively rather than globally.
 
 ## Void storage
 
-A void storage (`entt::storage<void>` or `entt::basic_storage<void, Entity>`),
+A void storage (`entt::storage<void>` or `entt::basic_storage<void, Entity>`)
 is a fully functional storage type used to create pools not associated with a
 particular component type.<br/>
 Technically, it is very similar to a storage for empty types when their
 optimization is enabled. Pagination is disabled as well as pointer stability (as
 not necessary).<br/>
 However, this should be preferred to using a simple sparse set. In particular,
-a void storage offers all those features normally offered by other storage types.
-Therefore, it is a perfectly valid pool for use with views and groups or within
-a registry.
+a void storage offers all those features normally offered by other storage
+types. Therefore, it is a perfectly valid pool for use with views and groups or
+within a registry.
 
 ## Entity storage
 
 This storage is such that the component type is the same as the entity type, for
 example `entt::storage<entt::entity>` or `entt::basic_storage<Type, Type>`.<br/>
-For this type of pools, there is a specific specialization within `EnTT`. In
+For this type of pool, there is a specific specialization within `EnTT`. In
 fact, entities are subject to different rules with respect to components
 (although still customizable by the user if needed). In particular:
 
@@ -1402,7 +1402,7 @@ fact, entities are subject to different rules with respect to components
   _in use_ and their versions are updated automatically.
 
 * There are no `emplace` or `insert` functions in its interface. Instead, a
-  range of `generate` functions are provided for creating or recycling entities.
+  range of `generate` functions is provided for creating or recycling entities.
 
 * The `each` function returns an iterable object to visit the entities _in use_,
   that is, those not marked as _ready for reuse_. To iterate all the entities it
@@ -1424,17 +1424,17 @@ storage.start_from(entt::entity{100});
 ```
 
 Note that the version is irrelevant and is ignored in all cases. Identifiers are
-always generated with default version.<br/>
+always generated with the default version.<br/>
 By calling `start_from` as above, the first 100 elements are discarded and the
 first identifier returned is the one with entity 100 and version 0.
 
 ### One of a kind to the registry
 
-Within the registry, an entity storage is treated in all respects like any other
-storage.<br/>
+Within the registry, the entity storage is treated in all respects like any
+other storage.<br/>
 Therefore, it is possible to add mixins to it as well as retrieve it via the
 `storage` function. It can also be used as storage in a view (for exclude-only
-views for example):
+views, for example):
 
 ```cpp
 auto view = registry.view<entt::entity>(entt::exclude<my_type>);
@@ -1495,7 +1495,7 @@ In other words, pointer stability is not automatic but is enabled on request.
 
 ### In-place delete
 
-The library offers out of the box support for in-place deletion, thus offering
+The library offers out-of-the-box support for in-place deletion, thus providing
 storage with completely stable pointers. This is achieved by specializing the
 `component_traits` class or by adding the required properties to the component
 definition when needed.<br/>
@@ -1504,12 +1504,12 @@ deletion policy than the default. In particular:
 
 * Groups are incompatible with stable storage and even refuse to compile.
 * Multi type and runtime views are completely transparent to storage policies.
-* Single type views for stable storage types offer the same interface of multi
+* Single type views for stable storage types offer the same interface as multi
   type views. For example, only `size_hint` is available.
 
 In other words, the more generic version of a view is provided in case of stable
 storage, even for a single type view.<br/>
-In no case a tombstone is returned from the view itself. Likewise, non-existent
+In no case is a tombstone returned from the view itself. Likewise, non-existent
 components are not returned, which could otherwise result in an UB.
 
 ### Hierarchies and the like
@@ -1546,8 +1546,8 @@ struct transform {
 ```
 
 Furthermore, it is quite common for a group of elements to be created close in
-time and therefore fallback into adjacent positions, thus favoring locality even
-on random accesses. Locality that is not sacrificed over time given the
+time and therefore fall back into adjacent positions, thus favoring locality
+even on random accesses. Locality that is not sacrificed over time given the
 stability of storage positions, with undoubted performance advantages.
 
 # Meet the runtime
@@ -1561,7 +1561,7 @@ that are invaluable to handle types and pools at runtime.
 ## A base class to rule them all
 
 Storage classes are fully self-contained types. They are _extended_ via mixins
-to add more functionalities (generic or type specific). In addition, they offer
+to add more functionalities (generic or type-specific). In addition, they offer
 a basic set of functions that already allow users to go very far.<br/>
 The aim is to limit the need for customizations as much as possible, offering
 what is usually necessary for the vast majority of cases.
@@ -1577,7 +1577,7 @@ if(entt::type_id<velocity>() == base.info()) {
 ```
 
 Furthermore, all features rely on internal functions that forward the calls to
-the mixins. The latter can then make use of any information, which is set via
+the mixins. The latter can then make use of any information which is set via
 `bind`:
 
 ```cpp
@@ -1609,7 +1609,7 @@ pointer and behaves differently depending on the case:
   of the object to bind to the entity and returns true on success.
 
 This means that, starting from a reference to the base, it is possible to bind
-components with entities without knowing their actual type and even initialize
+components to entities without knowing their actual type and even initialize
 them by copy if needed:
 
 ```cpp
@@ -1650,7 +1650,7 @@ other.push(entity);
 
 Anything that can be done via the registry interface can also be done directly
 on the reference storage.<br/>
-On the other hand, those calls involving all storage are guaranteed to also
+On the other hand, those calls involving all storages are guaranteed to also
 _reach_ manually created ones:
 
 ```cpp
@@ -1680,7 +1680,7 @@ to create and use more than one of the same type opens the door to the use of
 
 Views are a non-intrusive tool for working with entities and components without
 affecting other functionalities or increasing memory consumption.<br/>
-Groups are an intrusive tool to use to improve performance along critical paths
+Groups are an intrusive tool used to improve performance along critical paths
 but which also has a price to pay for that.
 
 There are mainly two kinds of views: _compile-time_ (also known as `view`) and
@@ -1718,9 +1718,9 @@ Refer to the inline documentation for all the details.
 
 Storing aside views is not required as they are extremely cheap to construct. In
 fact, this is even discouraged when creating a view from a const registry. Since
-all storage are lazily initialized, they may not exist when the view is created.
-Thus, while perfectly usable, the view may contain pending references that are
-never reinitialized with the actual storage.
+all storages are lazily initialized, they may not exist when the view is
+created. Thus, while perfectly usable, the view may contain pending references
+that are never reinitialized with the actual storage.
 
 Views share the way they are created by means of a registry:
 
@@ -1774,7 +1774,7 @@ for(auto &&[entity, pos, vel]: registry.view<position, velocity>().each()) {
 ```
 
 Note that entities can also be excluded from the parameter list when received
-through a callback and this can improve even further the performance during
+through a callback and this can even further improve the performance during
 iterations.<br/>
 Since they are not explicitly instantiated, empty components are not returned in
 any case.
@@ -1848,7 +1848,7 @@ for(auto [owner, elem]: view) {
 
 Finally, it should be noted that the lack of a storage is treated to all intents
 and purposes as if it were an _empty_ element.<br/>
-Thus, a _get_ storage (as in `entt::get_t`) makes the view empty automatically
+Thus, a _get_ storage (as in `entt::get_t`) makes the view empty automatically,
 while an _exclude_ storage (as in `entt::exclude_t`) is ignored as if that part
 of the filter did not exist.
 
@@ -1913,7 +1913,7 @@ for(auto entity: view) {
 
 Moreover, the order of types when constructing a view does not matter. Neither
 does the order of views in a view pack.<br/>
-However, it is possible to _enforce_ iteration of a view by given component
+However, it is possible to _enforce_ iteration of a view to a given component
 order by means of the `use` function:
 
 ```cpp
@@ -1945,7 +1945,7 @@ type views to lead the iteration.
 Runtime views iterate entities that have at least all the given components.
 During construction, they look at the number of elements available in each pool
 and use the smallest set in order to speed up iterations.<br/>
-They offer more or less the same functionalities of a multi type view. However,
+They offer more or less the same functionality as a multi type view. However,
 they do not expose a `get` member function and users should refer to the
 registry that generated the view to access components.<br/>
 Refer to the inline documentation for all the details.
@@ -1975,7 +1975,7 @@ entt::runtime_view{}
     });
 ```
 
-Performance are exactly the same in both cases.<br/>
+Performance is exactly the same in both cases.<br/>
 Filtering entities by components is also supported for this kind of views:
 
 ```cpp
@@ -1991,7 +1991,7 @@ useful in this regard.
 
 Groups are meant to iterate multiple components at once and to offer a faster
 alternative to multi type views.<br/>
-Groups overcome the performance of the other tools available but require to get
+Groups overcome the performance of the other tools available but require getting
 the ownership of components. This sets some constraints on their pools. On the
 other hand, groups are not an automatism that increases memory consumption,
 affects functionalities and tries to optimize iterations for all the possible
@@ -1999,7 +1999,7 @@ combinations of components. Users can decide when to pay for groups and to what
 extent.<br/>
 The most interesting aspect of groups is that they fit _usage patterns_. Other
 solutions around usually try to optimize everything, because it is known that
-somewhere within the _everything_ there are also our usage patterns. However
+somewhere within the _everything_ there are also our usage patterns. However,
 this has a cost that is not negligible, both in terms of performance and memory
 usage. Ironically, users pay the price also for things they do not want and this
 is not something I like much. Even worse, one cannot easily disable such a
@@ -2099,8 +2099,8 @@ Sorting a full-owning group affects all its instances.
 A partial-owning group works similarly to a full-owning group for the components
 it owns, but relies on indirection to get components owned by other groups.<br/>
 This is not as fast as a full-owning group, but it is already much faster than a
-view when there are only one or two free components to retrieve (the most common
-cases likely). In the worst case, it is not slower than views anyway.
+view when there are only one or two free components to retrieve (likely the most
+common cases). In the worst case, it is not slower than views anyway.
 
 A partial-owning group is created as:
 
@@ -2125,8 +2125,8 @@ Sorting a partial-owning group affects all its instances.
 ### Non-owning groups
 
 Non-owning groups are usually fast enough, for sure faster than views and well
-suited for most of the cases. However, they require custom data structures to
-work properly and they increase memory consumption.<br/>
+suited for most cases. However, they require custom data structures to work
+properly and they increase memory consumption.<br/>
 As a rule of thumb, users should avoid using non-owning groups, if possible.
 
 A non-owning group is created as:
@@ -2189,7 +2189,7 @@ std::tuple<position &, velocity &> tup = view.get<position, velocity>(entity);
 std::tuple<const position &, velocity &> ctup = view.get<const position, velocity>(entity);
 ```
 
-The `each` member functions also propagates constness to its _return values_:
+The `each` member functions also propagate constness to their _return values_:
 
 ```cpp
 view.each([](auto entity, position &pos, const velocity &vel) {
@@ -2206,7 +2206,7 @@ The same concepts apply to groups as well.
 
 Views and groups are narrow windows on the entire list of entities. They work by
 filtering entities according to their components.<br/>
-In some cases there may be the need to iterate all the entities still in use
+In some cases there may be a need to iterate all the entities still in use
 regardless of their components. This is done by accessing entity storage:
 
 ```cpp
@@ -2255,11 +2255,11 @@ components during iterations, nor to have pointer stability.<br/>
   if not currently iterated, without the risk of invalidating any references.
 
 * In case of reverse iterations, adding or removing elements is not allowed
-  under any circumstances. It could quickly lead to undefined behaviors.
+  under any circumstances. It could quickly lead to undefined behavior.
 
-In other terms, iterators are rarely invalidated. Also, component references
-are not invalidated when a new element is added while they could be invalidated
-upon destruction due to the _swap-and-pop_ policy, unless the type leading the
+In other words, iterators are rarely invalidated. Also, component references are
+not invalidated when a new element is added while they could be invalidated upon
+destruction due to the _swap-and-pop_ policy, unless the type leading the
 iteration undergoes in-place deletion.<br/>
 As an example, consider the following snippet:
 
@@ -2298,12 +2298,12 @@ Groups are a faster alternative to views. However, the higher the performance,
 the greater the constraints on what is allowed and what is not.<br/>
 In particular, groups add in some rare cases a limitation on the creation of
 components during iterations. It happens in quite particular cases. Given the
-nature and the scope of the groups, it is not something in which it will happen
-to come across probably, but it is good to know it anyway.
+nature and the scope of the groups, it is not something you will probably happen
+to come across, but it is good to know anyway.
 
 First of all, it must be said that creating components while iterating a group
-is not a problem at all and is done freely as it happens with the views. The
-same applies to the destruction of components and entities, for which the rules
+is not a problem at all and is done freely as happens with the views. The same
+applies to the destruction of components and entities, for which the rules
 mentioned above apply.
 
 The additional limitation arises instead when a given component that is owned by
@@ -2337,17 +2337,17 @@ groups or as free types with multi type views and groups in general.
 In general, the entire registry is not thread safe as it is. Thread safety is
 not something that users should want out of the box for several reasons. Just to
 mention one of them: performance.<br/>
-Views, groups and consequently the approach adopted by `EnTT` are the great
+Views, groups and consequently the approach adopted by `EnTT` are a great
 exception to the rule. It is true that views, groups and iterators in general
 are not thread safe by themselves. Because of this users should not try to
 iterate a set of components and modify the same set concurrently. However:
 
 * As long as a thread iterates the entities that have the component `X` or
-  assign and removes that component from a set of entities, another thread can
-  safely do the same with components `Y` and `Z` and everything work like just
-  fine. As a trivial example, users can freely execute the rendering system and
-  iterate the renderable entities while updating a physic component concurrently
-  on a separate thread.
+  assigns and removes that component from a set of entities, another thread can
+  safely do the same with components `Y` and `Z` and everything works just fine.
+  As a trivial example, users can freely execute the rendering system and
+  iterate the renderable entities while updating a physics component
+  concurrently on a separate thread.
 
 * Similarly, a single set of components can be iterated by multiple threads as
   long as the components are neither assigned nor removed in the meantime. In
@@ -2355,11 +2355,11 @@ iterate a set of components and modify the same set concurrently. However:
   of which will access the components that carry information about velocity and
   position for its entities.
 
-This kind of entity-component systems can be used in single-threaded
-applications as well as along with async stuff or multiple threads. Moreover,
-typical thread based models for _ECS_ do not require a fully thread-safe
-registry to work. Actually, users can reach the goal with the registry as it is
-while working with most of the common models.
+This kind of entity-component system can be used in single-threaded applications
+as well as along with async stuff or multiple threads. Moreover, typical thread
+based models for _ECS_ do not require a fully thread-safe registry to work.
+Actually, users can reach the goal with the registry as it is while working with
+most of the common models.
 
 Because of the few reasons mentioned above and many others not mentioned, users
 are completely responsible for synchronization if required. On the other hand,
@@ -2376,15 +2376,15 @@ only uses thread local data. For more information, see
 ## Iterators
 
 A special mention is needed for the iterators returned by views and groups. Most
-of the time they meet the requirements of random access iterators, in all cases
+of the time they meet the requirements of random access iterators. In all cases
 they meet at least the requirements of forward iterators.<br/>
 In other terms, they are suitable for use with the parallel algorithms of the
 standard library. If it is not clear, this is a great thing.
 
-As an example, this kind of iterators are used in combination with
-`std::for_each` and `std::execution::par` to parallelize the visit and therefore
-the update of the components returned by a view or a group, as long as the
-constraints previously discussed are respected:
+As an example, this kind of iterator is used in combination with `std::for_each`
+and `std::execution::par` to parallelize the visit and therefore the update of
+the components returned by a view or a group, as long as the constraints
+previously discussed are respected:
 
 ```cpp
 auto view = registry.view<position, const velocity>();
@@ -2403,8 +2403,8 @@ means that the default iterators provided by the library cannot return proxy
 objects as references and **must** return actual reference types instead.<br/>
 This may change in the future and the iterators will almost certainly return
 both the entities and a list of references to their components by default sooner
-or later. Multi-pass guarantee will not break in any case and the performance
-should even benefit from it further.
+or later. The multi-pass guarantee will not break in any case and the
+performance should even benefit from it further.
 
 ## Const registry
 

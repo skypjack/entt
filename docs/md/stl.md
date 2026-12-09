@@ -1,4 +1,4 @@
-# Crash Course: User provided STL
+# Crash Course: User-provided STL
 
 # Table of Contents
 
@@ -24,9 +24,9 @@ The list of _what_ is imported from `std` is not fixed and stable over time, but
 changes as the library evolves. At any time, users can easily know what is
 required and what is not.<br/>
 The easiest way to avoid errors is to provide everything a standard header
-provides. However, it's also a good idea to look at its counterpart in the `stl`
-folder and implement only the tools actually used by `EnTT`.<br/>
-There's no guarantee that these won't change over time. Therefore, the first
+provides. However, it is also a good idea to look at its counterpart in the
+`stl` folder and implement only the tools actually used by `EnTT`.<br/>
+There is no guarantee that these will not change over time. Therefore, the first
 approach is the safest way to avoid surprises.
 
 # STL injection

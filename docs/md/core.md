@@ -49,14 +49,14 @@ describing them so as not to reinvent the wheel in case of need.
 `EnTT` offers its own `any` type. It may seem redundant considering that C++17
 introduced `std::any`, but it is not (hopefully).<br/>
 First of all, the _type_ returned by an `std::any` is a const reference to an
-`std::type_info`, an implementation defined class that is not something everyone
-wants to see in a software. Furthermore, there is no way to bind it to the type
-system of the library and therefore with its integrated RTTI support.
+`std::type_info`, an implementation-defined class that is not something everyone
+wants to see in a piece of software. Furthermore, there is no way to bind it to
+the type system of the library and therefore to its integrated RTTI support.
 
 The `any` API is very similar to that of its most famous counterpart, mainly
 because this class serves the same purpose of being an opaque container for any
 type of value.<br/>
-Instances also minimize the number of allocations by relying on a well known
+Instances also minimize the number of allocations by relying on a well-known
 technique called _small buffer optimization_ and a fake vtable.
 
 Creating an object of the `any` type, whether empty or not, is trivial:
@@ -75,8 +75,8 @@ entt::any in_place_type{std::in_place_type<int>, 42};
 entt::any in_place{std::in_place, std::make_unique<int>(42).release()};
 ```
 
-Alternatively, the `make_any` function serves the same purpose. It requires to
-always be explicit about the type and does not support taking ownership:
+Alternatively, the `make_any` function serves the same purpose. It always
+requires being explicit about the type and does not support taking ownership:
 
 ```cpp
 entt::any any = entt::make_any<int>(42);
@@ -104,8 +104,8 @@ any.assign(value);
 any.assign(std::move(value));
 ```
 
-The `any` class performs a check on the type information and whether or not the
-original type was copy or move assignable, as appropriate.<br/>
+The `any` class checks the type information and whether or not the original type
+was copy or move assignable, as appropriate.<br/>
 In all cases, the `assign` function returns a boolean value that is true in case
 of success and false otherwise.
 
@@ -149,9 +149,9 @@ entt::any ref = other.as_ref();
 ```
 
 In this case, it does not matter if the original container actually holds an
-object or is as a reference for unmanaged elements already. The new instance
-thus created does not create copies and only serves as a reference for the
-original item.
+object or is already a reference for unmanaged elements. The new instance thus
+created does not create copies and only serves as a reference for the original
+item.
 
 It is worth mentioning that, while everything works transparently when it comes
 to non-const references, there are some exceptions when it comes to const
@@ -181,7 +181,7 @@ using my_any = entt::basic_any<sizeof(double[4])>;
 This feature, in addition to allowing the choice of a size that best suits the
 needs of an application, also offers the possibility of forcing dynamic creation
 of objects during construction.<br/>
-In other terms, if the size is 0, `any` suppresses the small buffer optimization
+In other words, if the size is 0, `any` suppresses the small buffer optimization
 and always dynamically allocates objects (except for aliasing cases).
 
 ## Alignment requirement
@@ -201,19 +201,19 @@ in order to meet them.
 
 # Bit
 
-Some general purpose utilities, such as the fast module function:
+Some general purpose utilities, such as the fast modulo function:
 
 ```cpp
 const std::size_t result = entt::fast_mod(value, modulus);
 ```
 
 Where `modulus` is necessarily a power of two. This type of operation is far
-superior in terms of performance to the basic modulus and for this reason
+superior in terms of performance to the basic modulus and is for this reason
 preferred in many areas.
 
 # Compressed pair
 
-Primarily designed for internal use and far from being feature complete, the
+Primarily designed for internal use and far from being feature-complete, the
 `compressed_pair` class does exactly what it promises: it tries to reduce the
 size of a pair by exploiting _Empty Base Class Optimization_ (or _EBCO_).<br/>
 This class **is not** a drop-in replacement for `std::pair`. However, it offers
@@ -230,21 +230,22 @@ entt::compressed_pair pair{0, 3.};
 pair.first() = 42;
 ```
 
-There is not much to describe then. It is recommended to rely on documentation
+There is not much to describe, then. It is recommended to rely on documentation
 and intuition. At the end of the day, it is just a pair and nothing more.
 
 # Enum as bitmask
 
 Sometimes it is useful to be able to use enums as bitmasks. However, enum
-classes are not really suitable for the purpose. Main problem is that they do
-not convert implicitly to their underlying type.<br/>
+classes are not really suitable for the purpose. The main problem is that they
+do not convert implicitly to their underlying type.<br/>
 The choice is then between using old-fashioned enums (with all their problems
 that I do not want to discuss here) or writing _ugly_ code.
 
 Fortunately, there is also a third way: adding enough operators in the global
 scope to treat enum classes as bitmasks transparently.<br/>
 The ultimate goal is to write code like the following (or maybe something more
-meaningful, but this should give a grasp and remain simple at the same time):
+meaningful, but this should give a general idea and remain simple at the same
+time):
 
 ```cpp
 enum class my_flag {
@@ -311,7 +312,7 @@ auto load(entt::hashed_string::hash_type resource) {
 auto resource = load(entt::hashed_string{"gui/background"});
 ```
 
-There is also a _user defined literal_ dedicated to hashed strings to make them
+There is also a _user-defined literal_ dedicated to hashed strings to make them
 more _user-friendly_:
 
 ```cpp
@@ -319,7 +320,7 @@ using namespace entt::literals;
 constexpr auto str = "text"_hs;
 ```
 
-User defined literals in `EnTT` are enclosed in the `entt::literals` namespace.
+User-defined literals in `EnTT` are enclosed in the `entt::literals` namespace.
 Therefore, the entire namespace or selectively the literal of interest must be
 explicitly included before each use, a bit like `std::literals`.<br/>
 The class also offers the necessary functionalities to create hashed strings at
@@ -361,9 +362,8 @@ There is no silver bullet to solve the problem of conflicts when dealing with
 hashing functions. In this case, the best solution is likely to give up. That is
 all.<br/>
 After all, human-readable unique identifiers are not something strictly defined
-and over which users have not the control. Choosing a slightly different
-identifier is probably the best solution to make the conflict disappear in this
-case.
+and over which users have no control. Choosing a slightly different identifier
+is probably the best solution to make the conflict disappear in this case.
 
 # Iterators
 
@@ -382,7 +382,7 @@ iterator itself that always works without too much complexity.
 
 The input iterator pointer is meant for this. It is a small class that wraps the
 in-place constructed value and adds some functions on top of it to make it
-suitable for use with input iterators: 
+suitable for use with input iterators:
 
 ```cpp
 struct iterator_type {
@@ -476,12 +476,12 @@ configuration system.<br/>
 This is exactly its purpose in `EnTT`. Moreover, this implementation is thread
 safe by design (hopefully).
 
-Keys are integral values (easily obtained by hashed strings), values are basic
+Keys are integral values (easily obtained by hashed strings). Values are basic
 types like `int`s or `bool`s. Values of different types can be associated with
 each key, even more than one at a time.<br/>
-Because of this, one should pay attention to use the same type both during an
+Because of this, one should pay attention to using the same type both during an
 assignment and when trying to read back the data. Otherwise, there is the risk
-to incur in unexpected results.
+of unexpected results.
 
 Example of use:
 
@@ -578,7 +578,7 @@ Basically, the whole system relies on a handful of classes. In particular:
   struct my_type { /* ... */ };
   ```
 
-  The name is `my_type` when compiled with GCC or CLang and `struct my_type`
+  The name is `my_type` when compiled with GCC or Clang and `struct my_type`
   when MSVC is in use.<br/>
   Most of the time the name is also retrieved at compile-time and is therefore
   always returned through an `std::string_view`. Users can easily access it and
@@ -600,8 +600,8 @@ similar to that made available by the standard library.
 ### Type info
 
 The `type_info` class is not a drop-in replacement for `std::type_info` but can
-provide similar information which are not implementation defined and do not
-require to enable RTTI.<br/>
+provide similar information that is not implementation-defined and does not
+require enabling RTTI.<br/>
 Therefore, they can sometimes be even more reliable than those obtained
 otherwise.
 
@@ -619,13 +619,13 @@ auto other = entt::type_id(42);
 All elements thus received are nothing more than const references to instances
 of `type_info` with static storage duration.<br/>
 This is convenient for saving the entire object aside for the cost of a pointer.
-However, nothing prevents from constructing `type_info` objects directly:
+However, nothing prevents constructing `type_info` objects directly:
 
 ```cpp
 entt::type_info info{std::in_place_type<int>};
 ```
 
-These are the information made available by `type_info`:
+This is the information made available by `type_info`:
 
 * The index associated with a given type:
 
@@ -682,7 +682,7 @@ value for the two types.<br/>
 Fortunately, there are several easy ways to deal with this:
 
 * The most trivial one is to define the `ENTT_STANDARD_CPP` macro. Runtime
-  identifiers do not suffer from the same problem in fact. However, this
+  identifiers do not suffer from the same problem, in fact. However, this
   solution does not work well with a plugin system, where the libraries are not
   linked.
 
@@ -695,8 +695,8 @@ Fortunately, there are several easy ways to deal with this:
 
 These are just some examples of possible approaches to the problem, but there
 are many others. As already mentioned above, since users have full control over
-their types, this problem is in any case easy to solve and should not worry too
-much.<br/>
+their types, this problem is in any case easy to solve and users should not
+worry too much.<br/>
 In all likelihood, it will never happen to run into a conflict anyway.
 
 ## Type traits
@@ -795,8 +795,8 @@ registry.emplace<enemy_tag>(entity);
 
 ### Tag
 
-Type `id_type` is very important and widely used in `EnTT`. Therefore, there is
-a more user-friendly shortcut for the creation of constants based on it.<br/>
+The type `id_type` is very important and widely used in `EnTT`. Therefore, there
+is a more user-friendly shortcut for the creation of constants based on it.<br/>
 This shortcut is the alias template `entt::tag`.
 
 If used in combination with hashed strings, it helps to use human-readable names
@@ -839,8 +839,8 @@ lists. We therefore have `value_list_element[_v]` as well as
 Sometimes it is useful to be able to give unique, sequential numeric identifiers
 to types either at compile-time or runtime.<br/>
 There are plenty of different solutions for this out there, and I could have
-used one of them. However, I decided to spend my time to define a couple of
-tools that fully embrace what modern C++ has to offer.
+used one of them. However, I decided to spend my time defining a couple of tools
+that fully embrace what modern C++ has to offer.
 
 ## Compile-time generator
 
@@ -907,7 +907,7 @@ numeric identifier for the given type.<br/>
 The generator is customizable, so as to get different _sequences_ for different
 purposes if needed.
 
-Identifiers are not guaranteed to be stable across different runs. Indeed it
+Identifiers are not guaranteed to be stable across different runs. Indeed, it
 mostly depends on the flow of execution.
 
 # Utilities

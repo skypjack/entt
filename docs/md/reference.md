@@ -8,14 +8,14 @@
 # Introduction
 
 There are many projects similar to `EnTT`, both open source and not.<br/>
-Some even borrowed some ideas from this library and expressed them in different
+Some even borrowed ideas from this library and expressed them in different
 languages.<br/>
 Others developed different architectures from scratch and therefore offer
 alternative solutions with their pros and cons.
 
 If you know of other similar projects out there, feel free to open an issue or a
 PR, and I will be glad to add them to this page.<br/>
-I hope the following lists can grow much more in the future.
+I hope the following list can grow much more in the future.
 
 # Similar projects
 
@@ -37,7 +37,7 @@ details.
   * [decs](https://github.com/vblanco20-1/decs): a chunk-based archetype ECS.
   * [ecst](https://github.com/SuperV1234/ecst): a multithreaded compile-time
     ECS that uses sparse sets to keep track of entities in systems.
-  * [EntityX](https://github.com/alecthomas/entityx): a bitset based ECS that
+  * [EntityX](https://github.com/alecthomas/entityx): a bitset-based ECS that
     uses a single large matrix of components indexed with entities.
   * [Gaia-ECS](https://github.com/richardbiely/gaia-ecs): a chunk-based
     archetype ECS.
@@ -46,7 +46,7 @@ details.
 
 * C#:
   * [Arch](https://github.com/genaray/Arch): a simple, fast and _unity entities_
-    inspired archetype ECS with optional multithreading. 
+    inspired archetype ECS with optional multithreading.
   * [Entitas](https://github.com/sschmid/Entitas-CSharp): the ECS framework for
     C# and Unity, where _reactive systems_ were invented.
   * [Fennecs](https://github.com/outfox/fennecs): the little archetype ECS that
@@ -55,13 +55,13 @@ details.
     with focus on performance and minimal GC allocations.
   * [LeoECS](https://github.com/Leopotam/ecs): simple lightweight C# Entity
     Component System framework.
-  * [Massive ECS](https://github.com/nilpunch/massive): sparse set based ECS
+  * [Massive ECS](https://github.com/nilpunch/massive): sparse-set based ECS
     featuring rollbacks.
   * [Svelto.ECS](https://github.com/sebas77/Svelto.ECS): a very interesting
     platform-agnostic and table-based ECS framework.
 
 * Go:
-  * [gecs](https://github.com/tutumagi/gecs): a sparse sets based ECS inspired 
+  * [gecs](https://github.com/tutumagi/gecs): a sparse-set based ECS inspired
     by `EnTT`.
 
 * Javascript:
@@ -80,8 +80,8 @@ details.
 
 * Rust:
   * [Shipyard](https://github.com/leudz/shipyard): it borrows some ideas from
-    `EnTT` and offers a sparse sets based ECS with grouping functionalities.
-  * [Sparsey](https://github.com/LechintanTudor/sparsey): sparse set based ECS
+    `EnTT` and offers a sparse-set based ECS with grouping functionalities.
+  * [Sparsey](https://github.com/LechintanTudor/sparsey): sparse-set based ECS
     written in Rust.
   * [Specs](https://github.com/amethyst/specs): a parallel ECS based mainly on
     hierarchical bitsets that allows different types of storage as needed.

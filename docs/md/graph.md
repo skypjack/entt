@@ -107,7 +107,7 @@ for(auto [lhs, rhs]: adjacency_matrix.out_edges(3u)) {
 Both the functions expect the vertex to visit (that is, to return the in- or
 out-edges for) as an argument.<br/>
 Finally, the adjacency matrix is an allocator-aware container and offers most of
-the functionalities one would expect from this type of containers, such as
+the functionalities one would expect from this type of container, such as
 `clear` or `get_allocator` and so on.
 
 ## Graphviz dot language
@@ -159,8 +159,8 @@ during registration.
 Although these terms are used extensively in the documentation, the flow builder
 has no real concept of tasks and resources.<br/>
 This class works mainly with _identifiers_, that is, values of type `id_type`.
-In other terms, both tasks and resources are identified by integral values.<br/>
-This allows not to couple the class itself to the rest of the library or to any
+In other words, both tasks and resources are identified by integral values.<br/>
+This allows not coupling the class itself to the rest of the library or to any
 particular data structure. On the other hand, it requires the user to keep track
 of the association between identifiers and operations or actual data.
 
@@ -205,7 +205,7 @@ pair of iterators, so that one can pass a range of resources in one go.
 
 ### Rebinding
 
-The `flow` class is resource based rather than task based. This means that graph
+The `flow` class is resource-based rather than task-based. This means that graph
 generation is driven by resources and not by the order of _appearance_ of tasks
 during flow definition.<br/>
 Although this concept is particularly important, it is almost irrelevant for the
@@ -256,7 +256,7 @@ task never has an edge pointing to itself.
 
 While not obvious, this approach has its pros and cons like any other solution.
 For example, creating loops is actually simple in the context of resource-based
-graph generations:
+graph generation:
 
 ```cpp
 builder
@@ -281,7 +281,7 @@ otherwise inaccessible.
 
 The flow builder does not offer the ability to specify when a task should run
 before or after another task.<br/>
-In fact, the order of _registration_ on the resources also determines the order
+In fact, the order of _registration_ of the resources also determines the order
 in which the tasks are processed during the generation of the execution graph.
 
 However, there is a way to _force_ the execution order of two processes.<br/>

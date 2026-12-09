@@ -24,7 +24,7 @@ This section of the library is likely to grow larger over time. However, for the
 moment it is quite small and mainly aimed at satisfying some internal
 needs.<br/>
 For all containers and adaptors made available, full test coverage and stability
-over time is guaranteed as usual.
+over time are guaranteed as usual.
 
 # Containers
 
@@ -42,7 +42,7 @@ However, both local and non-local iterators returned by a dense map belong to
 the input iterator category although they respectively model the concepts of a
 _forward iterator_ type and a _random access iterator_ type.<br/>
 This is because they return a pair of references rather than a reference to a
-pair. In other words, dense maps return a so called _proxy iterator_ the value
+pair. In other words, dense maps return a so-called _proxy iterator_ the value
 type of which is:
 
 * `std::pair<const Key &, Type &>` for non-const iterator types.

@@ -105,9 +105,9 @@ process.then([](entt::process &proc, std::uint32_t delta, void *data) {
 })
 ```
 
-The lambda function is such that it accepts a reference to the process that
-manages it (to be able to terminate it, pause it and so on), plus the usual
-values also passed to the `update` function.
+The lambda function accepts a reference to the process that manages it (to be
+able to terminate it, pause it and so on), plus the usual values also passed to
+the `update` function.
 
 ## Shared process
 

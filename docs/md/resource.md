@@ -79,7 +79,7 @@ implementation mostly maps the interface of its standard counterpart and only
 adds a few things on top of it.<br/>
 However, the handle in `EnTT` is designed as a standalone class template. This
 is due to the fact that specializing a class in the standard library is often
-undefined behavior while having the ability to specialize the handle for one,
+undefined behavior, while having the ability to specialize the handle for one,
 more or all resource types could help over time.
 
 ## Loaders
@@ -153,7 +153,7 @@ if(entt::resource<my_resource> res = cache["resource/id"_hs]; res) {
 }
 ```
 
-Please, refer to the inline documentation for all the details about the other
+Please refer to the inline documentation for all the details about the other
 functions (such as `contains` or `erase`).
 
 Set aside the part of the API that this class _shares_ with a map, it also adds
@@ -161,7 +161,7 @@ something on top of it in order to address the most common requirements of a
 resource cache.<br/>
 In particular, it does not have an `emplace` member function which is replaced
 by `load` and `force_load` instead (where the former loads a new resource only
-if not present while the second triggers a forced loading in any case):
+if not present while the latter triggers a forced loading in any case):
 
 ```cpp
 auto ret = cache.load("resource/id"_hs);

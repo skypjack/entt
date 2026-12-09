@@ -12,8 +12,8 @@
 # Introduction
 
 `EnTT` is widely used in private and commercial applications. I cannot even
-mention most of them because of some signatures I put on some documents time
-ago. Fortunately, there are also people who took the time to implement open
+mention most of them because of some signatures I put on some documents some
+time ago. Fortunately, there are also people who took the time to implement open
 source projects based on `EnTT` and did not hold back when it came to
 documenting them.
 
@@ -116,15 +116,15 @@ I hope the following lists can grow much more in the future.
   * [BattleSub](https://github.com/bfeldpw/battlesub): two player 2D submarine
     game with some fluid dynamics.
   * [Crimson Rush](https://github.com/WilKam01/LuaCGame): a dungeon-crawler and
-    rougelike inspired game about exploring and surviving as long as possible.
+    rogue-like inspired game about exploring and surviving as long as possible.
   * [Space Fight](https://github.com/cholushkin/SpaceFight): one screen
     multi-player arcade shooter game prototype.
   * [Confetti Party](https://github.com/hexerei/entt-confetti): C++ sample
     application as a starting point using `EnTT` and `SDL2`.
   * [Hellbound](https://buas.itch.io/hellbound): a top-down action rogue-like
-    where to fight colossal demons in procedurally generated levels of hell.
+    where you fight colossal demons in procedurally generated levels of hell.
   * [Saurian Sorcery](https://github.com/cajallen/spellbook): a tower defense
-    game where to assemble a tribe of lizards to defend against robot invaders.
+    game where you assemble a tribe of lizards to defend against robot invaders.
   * [robotfindskitten](https://github.com/autogalkin/robotfindskitten): a clone
     of `robotfindskitten` inside `Notepad.exe`, powered by `EnTT`.
   * [Orion](https://github.com/alekskoloch/Orion): Outer-space Research and
@@ -136,7 +136,7 @@ I hope the following lists can grow much more in the future.
   * [Exhibition of Speed](https://store.steampowered.com/app/2947450/Exhibition_of_Speed/):
     build your own car and go racing.
   * [Lichgate](https://buas.itch.io/lichgate): top-down action rogue-like where
-    users unlock abilities to fight horde of enemies in an endless world.
+    users unlock abilities to fight a horde of enemies in an endless world.
   * [Letalka](https://github.com/dviglo2d/dviglo2d/tree/main/games/letalka):
     small demo game with ships and bullets flying everywhere on the screen.
   * [You Are Circle](https://store.steampowered.com/app/3578190/You_Are_Circle/):
@@ -231,7 +231,7 @@ I hope the following lists can grow much more in the future.
     [YouTube series](https://www.youtube.com/playlist?list=PL3HUvSWOJR7XRDwVVQqqWO-zyyscb8L-v)
     included.
   * [EnTT Editor](https://github.com/TheDimin/EnttEditor): an editor for `EnTT`
-    libary that combines its built-in reflection system with `ImGui`.
+    library that combines its built-in reflection system with `ImGui`.
   * [Era Game Engine](https://github.com/EldarMuradov/EraGameEngine): a modern
     ECS-based game engine.
   * [Core SDK of Trollworks engine](https://github.com/trollworks/sdk-core): 2D
@@ -257,7 +257,7 @@ I hope the following lists can grow much more in the future.
 
   * [Some posts](https://skypjack.github.io/tags/#entt) on my personal
     [blog](https://skypjack.github.io/) are about `EnTT`, for those who want to
-    know **more** on this project.
+    know **more** about this project.
   * [Game Engine series](https://www.youtube.com/c/TheChernoProject/videos) by
     [The Cherno](https://github.com/TheCherno) (not only about `EnTT` but also
     on the use of an ECS in general):
@@ -364,6 +364,6 @@ I hope the following lists can grow much more in the future.
     within [`Godot`](https://godotengine.org/).
   * [MatchOneEntt](https://github.com/mhaemmerle/MatchOneEntt): port of
     [Match One](https://github.com/sschmid/Match-One) for `Entitas-CSharp`.
-  * GitHub contains also
+  * GitHub also contains
     [many other examples](https://github.com/search?o=desc&q=%22skypjack%2Fentt%22&s=indexed&type=Code)
     of use of `EnTT` from which to take inspiration if interested.
