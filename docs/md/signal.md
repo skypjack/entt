@@ -148,7 +148,7 @@ class on which the members operate, and an instance of this class must obviously
 be passed when invoking the delegate:
 
 ```cpp
-entt::delegate<void(my_struct &, int)> delegate;
+entt::delegate<void(my_struct &, int)> delegate{};
 delegate.connect<&my_struct::f>();
 
 my_struct instance;
@@ -508,9 +508,9 @@ modern C++), it was adapted later to be included in this library.
 To create an emitter type, derived classes must inherit from the base as:
 
 ```cpp
-struct my_emitter: emitter<my_emitter> {
+struct my_emitter: entt::emitter<my_emitter> {
     // ...
-}
+};
 ```
 
 Handlers for the different events are created internally on the fly. It is not

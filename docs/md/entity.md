@@ -177,21 +177,10 @@ auto view = registry.view<a_component, another_component>();
 registry.destroy(view.begin(), view.end());
 ```
 
-The `destroy` member function also offers an overload to force the version upon
-destruction.<br/>
-This function removes all components from an entity before releasing it. There
-also exists a _lighter_ alternative that does not query component pools, for use
-with orphaned entities:
+Moreover, it offers the possibility of forcing a version upon destruction.<br/>
+This function removes all components from an entity before releasing it.
 
-```cpp
-// releases an orphaned identifier
-registry.release(entity);
-```
-
-As with the `destroy` function, also in this case entity ranges are supported
-and it is possible to force a _version_.
-
-In both cases, when an identifier is released, the registry can freely reuse it
+In all cases, when an identifier is released, the registry can freely reuse it
 internally. In particular, the version of an entity is increased (unless the
 overload that forces a version is used instead of the default one).<br/>
 Users can then _test_ identifiers by means of a registry:

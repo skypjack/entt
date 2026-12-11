@@ -123,7 +123,7 @@ struct my_loader {
         // ...
         return std::make_shared<my_resource>(std::forward<Args>(args)...);
     }
-}
+};
 ```
 
 This makes the whole loading logic quite flexible and easy to extend over time.

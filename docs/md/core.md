@@ -129,7 +129,7 @@ an opaque container for const and non-const references:
 ```cpp
 int value = 42;
 
-entt::any any{std::in_place_type<int &>(value)};
+entt::any any{std::in_place_type<int &>, value};
 entt::any cany = entt::make_any<const int &>(value);
 entt::any fwd = entt::forward_as_any(value);
 
@@ -330,10 +330,10 @@ runtime:
 std::string orig{"text"};
 
 // create a full-featured hashed string...
-entt::hashed_string str{orig.c_str()};
+entt::hashed_string str{orig.c_str(), orig.size()};
 
 // ... or compute only the unique identifier
-const auto hash = entt::hashed_string::value(orig.c_str());
+const auto hash = entt::hashed_string::value(orig.c_str(), orig.size());
 ```
 
 This possibility should not be exploited in tight loops, since the computation
@@ -393,7 +393,7 @@ struct iterator_type {
     using iterator_category = std::input_iterator_tag;
 
     // ...
-}
+};
 ```
 
 The library makes extensive use of this class internally. In many cases, the
@@ -405,8 +405,8 @@ Waiting for C++20, this iterator accepts an integral value and returns all
 elements in a certain range:
 
 ```cpp
-entt::iota_iterator first{0};
-entt::iota_iterator last{100};
+entt::iota_iterator<int> first{0};
+entt::iota_iterator<int> last{100};
 
 for(; first != last; ++first) {
     int value = *first;
@@ -782,14 +782,14 @@ shortcut for the creation of integral constants.<br/>
 This shortcut is the alias template `entt::integral_constant`:
 
 ```cpp
-constexpr auto constant = entt::integral_constant<42>;
+using constant = entt::integral_constant<42>;
 ```
 
 Among the other uses, when combined with a hashed string it helps to define tags
 as human-readable _names_ where actual types would be required otherwise:
 
 ```cpp
-constexpr auto enemy_tag = entt::integral_constant<"enemy"_hs>;
+using enemy_tag = entt::integral_constant<"enemy"_hs>;
 registry.emplace<enemy_tag>(entity);
 ```
 

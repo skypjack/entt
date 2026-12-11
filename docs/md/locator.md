@@ -22,7 +22,7 @@ There are a couple of functions to set up a service, namely `emplace` and
 
 ```cpp
 entt::locator<interface>::emplace<service>(argument);
-entt::locator<interface>::allocate_emplace<service>(allocator, argument);
+entt::locator<interface>::emplace<service>(std::allocator_arg, allocator, argument);
 ```
 
 The difference is that the latter expects an allocator as the first argument and

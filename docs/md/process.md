@@ -87,7 +87,7 @@ This pairing can be set up at creation time, keeping the processes conceptually
 separate from each other while still combining them at runtime:
 
 ```cpp
-my_process process{};
+my_process process{my_process::allocator_type{}, 1000u};
 process.then<my_other_process>();
 ```
 
@@ -169,7 +169,7 @@ To attach a process to a scheduler, invoke the `attach` function with a process
 type and the arguments to use to construct it:
 
 ```cpp
-scheduler.attach<my_process>(_1000u);
+scheduler.attach<my_process>(my_process::allocator_type{}, 1000u);
 ```
 
 The scheduler also provides the process with its allocator as the first
@@ -195,7 +195,7 @@ scheduler.attach([](entt::process &, std::uint32_t, void *) {
     // ...
 })
 // appends a child in the form of a process class
-.then<my_process>(1000u);
+.then<my_process>(my_process::allocator_type{}, 1000u);
 ```
 
 To update a scheduler and therefore all its processes, the `update` member
