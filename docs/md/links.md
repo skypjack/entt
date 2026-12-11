@@ -39,6 +39,9 @@ I hope the following lists can grow much more in the future.
   * [Minecraft Earth](https://www.minecraft.net/en-us/about-earth) by
     [Mojang](https://mojang.com/): an augmented reality game for mobile, that
     lets users bring Minecraft into the real world.
+  * [WRC by EA Sports](https://www.ea.com/games/ea-sports-wrc/wrc-24): World
+    Rally Championship racing simulator, featuring authentic cars, real-world
+    stages, and realistic off-road driving physics.
   * [Ember Sword](https://embersword.com/): a modern Free-to-Play MMORPG with a
     player-driven economy, a classless combat system, and scarce, tradable
     cosmetic collectibles.
@@ -335,6 +338,9 @@ I hope the following lists can grow much more in the future.
   * [OneArc](https://onearc.com/): [licenses](https://onearc.com/third-party-licensors/)
     do not lie. Their products use EnTT in some way, but it is not known _what_
     way.
+  * [CakeXL](https://cakecodex.com/third-party-notices.html) by
+    [MNC Actuaries Pty Ltd](https://mnca.com.au/): an actuarial modeling and
+    data analysis Microsoft Excel add-in.
   * [FASTSUITE Edition 2](https://www.fastsuite.com/en_EN/fastsuite/fastsuite-edition-2.html)
     by [Cenit](http://www.cenit.com/en_EN/about-us/overview.html): they use
     `EnTT` to drive their simulation, that is, the communication between robot
