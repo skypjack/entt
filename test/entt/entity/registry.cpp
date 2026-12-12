@@ -83,6 +83,27 @@ struct Registry: testing::Test {
         const entt::registry *registry;
         bool *ctx_check{};
     };
+
+    struct entity_destruction_order {
+        entity_destruction_order(const entt::registry &ref, const entt::entity entt, bool &check)
+            : registry{&ref},
+              entity{entt},
+              valid_check{&check} {
+            *valid_check = registry->valid(entity);
+        }
+
+        entity_destruction_order(const entity_destruction_order &) = delete;
+        entity_destruction_order &operator=(const entity_destruction_order &) = delete;
+
+        ~entity_destruction_order() {
+            *valid_check = *valid_check && registry->valid(entity);
+        }
+
+    private:
+        const entt::registry *registry;
+        entt::entity entity;
+        bool *valid_check{};
+    };
 };
 
 using RegistryDeathTest = Registry;
@@ -2472,6 +2493,17 @@ TEST_F(Registry, ContextPoolMemberDestructionOrder) {
     registry.reset();
 
     ASSERT_TRUE(ctx_check);
+}
+
+TEST_F(Registry, EntityPoolMemberDestructionOrder) {
+    auto registry = std::make_unique<entt::registry>();
+    const auto entity = registry->create();
+    bool valid_check = false;
+
+    registry->emplace<entity_destruction_order>(entity, *registry, entity, valid_check);
+    registry.reset();
+
+    ASSERT_TRUE(valid_check);
 }
 
 TEST_F(Registry, ContextIteration) {
