@@ -377,8 +377,8 @@ public:
 
     /*! @brief Delivers all the pending events. */
     void update() const {
-        for(auto &&cpool: pools.first()) {
-            cpool.second->publish();
+        for(size_type pos{}, last = pools.first().size(); pos < last; ++pos) {
+            pools.first().begin()[static_cast<container_type::difference_type>(pos)].second->publish();
         }
     }
 
