@@ -460,11 +460,15 @@ public:
 
     /**
      * @brief Discards the storage associated with a given name, if any.
+     *
+     * Pools of elements used by a group cannot be discarded.
+     *
      * @param id Name used to map the storage within the registry.
      * @return True in case of success, false otherwise.
      */
     bool reset(const id_type id) {
         ENTT_ASSERT(id != type_hash<entity_type>::value(), "Cannot reset entity storage");
+        ENTT_ASSERT(stl::none_of(groups.cbegin(), groups.cend(), [id](const auto &data) { return data.second->refers(id); }), "Cannot reset storage used by a group");
         return (pools.erase(id) != 0u);
     }
 
