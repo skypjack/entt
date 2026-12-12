@@ -34,7 +34,7 @@ namespace entt {
 template<typename Derived, typename Allocator>
 class emitter {
     using key_type = id_type;
-    using mapped_type = stl::function<void(void *)>;
+    using mapped_type = stl::function<void(void *, Derived &)>;
 
     using alloc_traits = stl::allocator_traits<Allocator>;
     using container_allocator = alloc_traits::template rebind_alloc<stl::pair<const key_type, mapped_type>>;
@@ -124,7 +124,7 @@ public:
     template<typename Type>
     void publish(Type value) {
         if(const auto id = type_hash<Type>::value(); handlers.first().contains(id)) {
-            handlers.first()[id](&value);
+            handlers.first()[id](&value, static_cast<Derived &>(*this));
         }
     }
 
@@ -135,8 +135,8 @@ public:
      */
     template<typename Type>
     void on(stl::function<void(Type &, Derived &)> func) {
-        handlers.first().insert_or_assign(type_hash<Type>::value(), [func = stl::move(func), this](void *value) {
-            func(*static_cast<Type *>(value), static_cast<Derived &>(*this));
+        handlers.first().insert_or_assign(type_hash<Type>::value(), [func = stl::move(func)](void *value, Derived &owner) {
+            func(*static_cast<Type *>(value), owner);
         });
     }
 

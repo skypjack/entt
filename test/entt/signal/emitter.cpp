@@ -54,6 +54,32 @@ TEST(Emitter, Swap) {
     ASSERT_EQ(value, 1);
 }
 
+TEST(Emitter, PublishAfterMove) {
+    test::emitter emitter{};
+    const test::emitter *owner{};
+
+    emitter.on<test::boxed_int>([&owner](auto &, const auto &ref) {
+        owner = &ref;
+    });
+
+    test::emitter other{std::move(emitter)};
+    test::is_initialized(emitter);
+    other.publish(test::boxed_int{});
+
+    ASSERT_EQ(owner, &other);
+
+    emitter = std::move(other);
+    test::is_initialized(other);
+    emitter.publish(test::boxed_int{});
+
+    ASSERT_EQ(owner, &emitter);
+
+    emitter.swap(other);
+    other.publish(test::boxed_int{});
+
+    ASSERT_EQ(owner, &other);
+}
+
 TEST(Emitter, Clear) {
     test::emitter emitter{};
 
