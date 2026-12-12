@@ -90,6 +90,7 @@ struct group_descriptor {
     [[nodiscard]] virtual bool owned(const id_type) const noexcept {
         return false;
     }
+    [[nodiscard]] virtual bool refers(const id_type) const noexcept = 0;
 };
 
 template<typename Type, stl::size_t Owned, stl::size_t Get, stl::size_t Exclude>
@@ -152,6 +153,11 @@ public:
         return false;
     }
 
+    [[nodiscard]] bool refers(const id_type hash) const noexcept override {
+        return stl::apply([hash](const auto *...cpool) { return ((cpool->info().hash() == hash) || ...); }, pools)
+               || stl::apply([hash](const auto *...cpool) { return ((cpool->info().hash() == hash) || ...); }, filter);
+    }
+
     [[nodiscard]] size_type length() const noexcept {
         return len;
     }
@@ -212,6 +218,11 @@ public:
         stl::apply([this](auto &...cpool) { ((cpool.on_construct().template connect<&group_handler::push_on_construct>(*this), cpool.on_destroy().template connect<&group_handler::remove_if>(*this)), ...); }, gpool);
         stl::apply([this](auto &...cpool) { ((cpool.on_construct().template connect<&group_handler::remove_if>(*this), cpool.on_destroy().template connect<&group_handler::push_on_destroy>(*this)), ...); }, epool);
         common_setup();
+    }
+
+    [[nodiscard]] bool refers(const id_type hash) const noexcept override {
+        return stl::apply([hash](const auto *...cpool) { return ((cpool->info().hash() == hash) || ...); }, pools)
+               || stl::apply([hash](const auto *...cpool) { return ((cpool->info().hash() == hash) || ...); }, filter);
     }
 
     [[nodiscard]] common_type &handle() noexcept {

@@ -583,6 +583,18 @@ ENTT_DEBUG_TEST_F(RegistryDeathTest, StorageReset) {
     ASSERT_TRUE(registry.valid(entity));
 }
 
+ENTT_DEBUG_TEST_F(RegistryDeathTest, StorageResetGroup) {
+    entt::registry registry{};
+    registry.group<int>(entt::get<char>, entt::exclude<double>);
+    registry.group(entt::get<float>, entt::exclude<test::empty>);
+
+    ASSERT_DEATH(registry.reset(entt::type_id<int>().hash()), "");
+    ASSERT_DEATH(registry.reset(entt::type_id<char>().hash()), "");
+    ASSERT_DEATH(registry.reset(entt::type_id<double>().hash()), "");
+    ASSERT_DEATH(registry.reset(entt::type_id<float>().hash()), "");
+    ASSERT_DEATH(registry.reset(entt::type_id<test::empty>().hash()), "");
+}
+
 TEST_F(Registry, Identifiers) {
     using traits_type = entt::entt_traits<entt::entity>;
 
