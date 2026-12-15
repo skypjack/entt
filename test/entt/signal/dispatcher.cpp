@@ -21,6 +21,10 @@ struct receiver {
         }
     }
 
+    static void enqueue_other(entt::dispatcher &owner, test::empty &) {
+        owner.enqueue<test::other_empty>();
+    }
+
     void receive(const test::empty &) {
         ++cnt;
     }
@@ -204,6 +208,25 @@ TEST(Dispatcher, AutoQueue) {
     dispatcher.update<int>();
 
     ASSERT_EQ(dispatcher.size<int>(), 16u);
+}
+
+TEST(Dispatcher, NewQueueOnUpdate) {
+    entt::dispatcher dispatcher{};
+
+    // creating a new queue from a listener does not invalidate the iteration
+    dispatcher.sink<test::empty>().connect<&receiver::enqueue_other>(dispatcher);
+
+    dispatcher.enqueue<test::empty>();
+    dispatcher.enqueue<int>(0);
+    dispatcher.update();
+
+    ASSERT_EQ(dispatcher.size<test::empty>(), 0u);
+    ASSERT_EQ(dispatcher.size<int>(), 0u);
+    ASSERT_EQ(dispatcher.size<test::other_empty>(), 1u);
+
+    dispatcher.update();
+
+    ASSERT_EQ(dispatcher.size(), 0u);
 }
 
 TEST(Dispatcher, CustomAllocator) {
