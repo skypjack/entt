@@ -326,7 +326,7 @@ copies. It is up to the user to guarantee the lifetime of the name itself.<br/>
 String identifiers are returned from the meta objects via the `name` function:
 
 ```cpp
-const char *name = entt::resolve<my_type>().name();
+auto name = entt::resolve<my_type>().name();
 ```
 
 Since most of the time there is no need to differentiate the _name_ from the
@@ -533,9 +533,8 @@ differences in behavior in the case of key-only containers. In particular:
   two arguments, the key and the value to insert:
 
   ```cpp
-  auto last = view.end();
   // appends an integer to the container
-  view.insert(last.handle(), 42, 'c');
+  view.insert(42, 'c');
   ```
 
   This function returns a boolean value to indicate whether the operation was
@@ -553,16 +552,16 @@ differences in behavior in the case of key-only containers. In particular:
   successful or not. A call to `erase` may fail when the argument is not at
   least convertible to the required type.
 
-* The `operator[]` is used to access elements in a container. It gets a single
-  argument, the key of the element to return:
+* The `find` member function is used to access elements in a container. It gets
+  a single argument, the key of the element to return:
 
   ```cpp
-  entt::meta_any value = view[42];
+  entt::meta_any value = view.find(42)->second;
   ```
 
-  The function returns instances of `meta_any` that directly refer to the actual
-  elements. Modifying the returned object directly modifies the element inside
-  the container.
+  The function returns an iterator to the element, if any, whose `second` value
+  is an instance of `meta_any` that directly refers to the actual element.
+  Modifying it directly modifies the element inside the container.
 
 Container support is minimal but likely sufficient to satisfy all needs.
 
@@ -1006,15 +1005,15 @@ All meta types and their parts are created at runtime and stored in a default
 _context_. This is obtained via a service locator as:
 
 ```cpp
-auto &&context = entt::locator<entt::meta_context>::value_or();
+auto &&context = entt::locator<entt::meta_ctx>::value_or();
 ```
 
 By itself, a context is an opaque object that the user can do little with.
 However, users can replace an existing context with another at any time:
 
 ```cpp
-entt::meta_context other{};
-auto &&context = entt::locator<entt::meta_context>::value_or();
+entt::meta_ctx other{};
+auto &&context = entt::locator<entt::meta_ctx>::value_or();
 std::swap(context, other);
 ```
 
@@ -1044,7 +1043,7 @@ Similarly, to search for meta types in a context other than the default one,
 it is necessary to pass it to the `resolve` function:
 
 ```cpp
-entt::meta_type type = entt::resolve(context, "reflected_type"_hs)
+entt::meta_type type = entt::resolve(context, "reflected_type"_hs);
 ```
 
 More generally, when using externally managed contexts, it is always required to
