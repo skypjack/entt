@@ -744,7 +744,7 @@ registry.valid(entt::tombstone);
 Moreover, users cannot set the tombstone version when releasing an entity:
 
 ```cpp
-registry.destroy(entity, entt::tombstone);
+registry.destroy(entity, entt::to_version<entt::entity>(entt::tombstone));
 ```
 
 In this case, a different version number is implicitly generated.<br/>
@@ -886,7 +886,7 @@ organizer.emplace<&free_function>();
 
 // adds a member function and an instance on which to invoke it to the organizer
 clazz instance;
-organizer.emplace<&clazz::member_function>(&instance);
+organizer.emplace<&clazz::member_function>(instance);
 
 // adds a decayed lambda directly
 organizer.emplace(+[](const void *, entt::registry &) { /* ... */ });
@@ -1815,14 +1815,12 @@ For example, to _filter_ a view based on two groups of entities with different
 characteristics, there will be no need to reinitialize anything:
 
 ```cpp
-entt::view<entt::get_t<my_type, void>> view{registry.storage<my_type>()};
-
 entt::storage_for_t<void> the_good{};
 entt::storage_for_t<void> the_bad{};
 
 // initialize the sets above as needed
 
-view.storage(the_good);
+entt::view<entt::get_t<my_type, void>> view{registry.storage<my_type>(), the_good};
 
 for(auto [owner, elem]: view) {
   // the good entities with their components here
@@ -2073,7 +2071,7 @@ auto group = registry.group<position, velocity>();
 Filtering entities by components is also supported:
 
 ```cpp
-auto group = registry.group<position, velocity>({}, entt::exclude<renderable>);
+auto group = registry.group<position, velocity>(entt::get<>, entt::exclude<renderable>);
 ```
 
 Once created, the group gets the ownership of all the components specified in
@@ -2214,7 +2212,7 @@ combine this view with the `orphan` member function to clean up orphan entities
 ```cpp
 for(auto entity: registry.view<entt::entity>()) {
     if(registry.orphan(entity)) {
-        registry.release(entity);
+        registry.destroy(entity);
     }
 }
 ```
