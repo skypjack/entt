@@ -65,7 +65,7 @@ struct my_process: entt::process {
           remaining{delay}
     {}
 
-    void update(delta_type delta, void *) {
+    void update(const delta_type delta, void *) override {
         remaining -= std::min(remaining, delta);
 
         // ...
