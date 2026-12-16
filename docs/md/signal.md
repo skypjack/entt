@@ -242,7 +242,7 @@ calls on different instances:
 
 ```cpp
 my_struct other;
-delegate.target(&other, 42);
+delegate.target()(&other, 42);
 ```
 
 It goes without saying that this type of approach is **very** risky, especially
