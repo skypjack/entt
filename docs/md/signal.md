@@ -75,13 +75,13 @@ The delegate class also accepts data members, if needed. In this case, the
 function type of the delegate is such that the parameter list is empty and the
 value of the data member is at least convertible to the return type.
 
-Free functions having a type equivalent to `void(T &, args...)` are accepted as
+Free functions having a type equivalent to `int(T &, args...)` are accepted as
 well. The first argument `T &` is considered a payload, and the function will
 receive it back every time it is invoked. In other words, this works just fine
 with the above definition:
 
 ```cpp
-void g(const char &c, int i) { /* ... */ }
+int g(const char &c, int i) { /* ... */ }
 const char c = 'c';
 
 delegate.connect<&g>(c);
@@ -89,18 +89,18 @@ delegate(42);
 ```
 
 Function `g` is invoked with a reference to `c` and `42`. However, the function
-type of the delegate is still `void(int)`. This is also the signature of its
+type of the delegate is still `int(int)`. This is also the signature of its
 function call operator.<br/>
 Another interesting aspect of the delegate class is that it accepts functions
 with a list of parameters that is shorter than that of its function type:
 
 ```cpp
-void g() { /* ... */ }
+int g() { /* ... */ }
 delegate.connect<&g>();
 delegate(42);
 ```
 
-Where the function type of the delegate is `void(int)` as above. It goes without
+Where the function type of the delegate is `int(int)` as above. It goes without
 saying that the extra arguments are silently discarded internally. This is a
 nice-to-have feature in a lot of cases, as an example when the `delegate` class
 is used as a building block of a signal-slot system.<br/>
