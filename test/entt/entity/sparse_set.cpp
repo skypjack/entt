@@ -51,6 +51,16 @@ using SparseSetTypes = ::testing::Types<entt::entity, SparseSetBase::my_entity>;
 TYPED_TEST_SUITE(SparseSet, SparseSetTypes, );
 TYPED_TEST_SUITE(SparseSetDeathTest, SparseSetTypes, );
 
+TYPED_TEST(SparseSet, SparseSetLike) {
+    using entity_type = TestFixture::type;
+
+    static_assert(!entt::sparse_set_like<int>);
+    static_assert(!entt::sparse_set_like<const int>);
+    static_assert(entt::sparse_set_like<entt::basic_sparse_set<entity_type>>);
+    static_assert(entt::sparse_set_like<const entt::basic_sparse_set<entity_type>>);
+    static_assert(entt::sparse_set_like<entt::basic_sparse_set<entity_type, std::allocator<entity_type>>>);
+}
+
 TYPED_TEST(SparseSet, Constructors) {
     using entity_type = TestFixture::type;
     using sparse_set_type = entt::basic_sparse_set<entity_type>;
