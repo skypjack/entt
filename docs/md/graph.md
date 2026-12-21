@@ -80,7 +80,7 @@ The same result is obtained with the following snippet, since the vertices are
 plain unsigned integral values:
 
 ```cpp
-for(auto last = adjacency_matrix.size(), pos = {}; pos < last; ++pos) {
+for(std::size_t pos{}, last = adjacency_matrix.size(); pos < last; ++pos) {
     // ...
 }
 ```
@@ -99,7 +99,7 @@ If the goal is to visit all the in- or out-edges of a given vertex instead, the
 `in_edges` and `out_edges` functions are meant for that:
 
 ```cpp
-for(auto [lhs, rhs]: adjacency_matrix.out_edges(3u)) {
+for(auto [lhs, rhs]: adjacency_matrix.out_edges(2u)) {
     // ...
 }
 ```
@@ -354,7 +354,7 @@ Searching for the main vertices (that is, those without in-edges) is usually the
 first thing required:
 
 ```cpp
-for(auto &&vertex: graph) {
+for(auto &&vertex: graph.vertices()) {
     if(auto in_edges = graph.in_edges(vertex); in_edges.begin() == in_edges.end()) {
         // ...
     }

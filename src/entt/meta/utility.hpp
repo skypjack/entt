@@ -209,10 +209,10 @@ template<typename Type, typename Candidate, typename Policy, stl::size_t... Inde
             } else {
                 return meta_dispatch<Policy>(instance->context(), stl::invoke(candidate, *clazz..., (args + Index)->cast<type_list_element_t<Index, typename descriptor::args_type>>()...));
             }
+        } else {
+            return meta_any{meta_ctx_arg, instance->context()};
         }
         // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-
-        return meta_any{meta_ctx_arg, instance->context()};
     };
 
     if constexpr(stl::is_invocable_v<stl::remove_reference_t<Candidate>, const Type &, type_list_element_t<Index, typename descriptor::args_type>...>) {

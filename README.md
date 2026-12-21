@@ -339,7 +339,7 @@ If you spot errors or have suggestions, any contribution is welcome!
   `bazel` project, add the following to your `MODULE.bazel` file:
 
   ```starlark
-  bazel_dep(name = "entt", version = "3.16.0")
+  bazel_dep(name = "entt", version = "4.1.0")
   ```
 
   EnTT will now be available as `@entt` (short for `@entt//:entt`) to be used
