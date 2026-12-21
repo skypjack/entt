@@ -200,20 +200,20 @@ template<typename Type, typename Candidate, typename Policy, stl::size_t... Inde
 
     const auto meta_invoke_with_args = [&](auto *...clazz) {
         // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic) - waiting for C++20 (and stl::span)
+        meta_any result{meta_ctx_arg, instance->context()};
+
         if((clazz && ...) && ((args + Index)->allow_cast<type_list_element_t<Index, typename descriptor::args_type>>() && ...)) {
             const auto &candidate = *static_cast<const Candidate *>(payload);
 
             if constexpr(stl::is_void_v<typename descriptor::return_type>) {
                 stl::invoke(candidate, *clazz..., (args + Index)->cast<type_list_element_t<Index, typename descriptor::args_type>>()...);
-                return meta_any{instance->context(), stl::in_place_type<void>};
+                result = meta_any{instance->context(), stl::in_place_type<void>};
             } else {
-                return meta_dispatch<Policy>(instance->context(), stl::invoke(candidate, *clazz..., (args + Index)->cast<type_list_element_t<Index, typename descriptor::args_type>>()...));
+                result = meta_dispatch<Policy>(instance->context(), stl::invoke(candidate, *clazz..., (args + Index)->cast<type_list_element_t<Index, typename descriptor::args_type>>()...));
             }
         }
 
-        if constexpr((sizeof...(clazz) + sizeof...(Index)) > 0u) {
-            return meta_any{meta_ctx_arg, instance->context()};
-        }
+        return result;
         // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic)
     };
 
