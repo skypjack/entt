@@ -152,7 +152,17 @@ public:
      * @return Number of listeners currently connected.
      */
     [[nodiscard]] size_type size() const noexcept {
-        return calls.size();
+        size_type count = calls.size();
+
+        if(publishing) {
+            // listeners disconnected while publishing are only marked as
+            // such and removed once the outermost publish or collect returns
+            for(auto &&call: calls) {
+                count -= call ? 0u : 1u;
+            }
+        }
+
+        return count;
     }
 
     /**
@@ -160,7 +170,7 @@ public:
      * @return True if the signal has no listeners connected, false otherwise.
      */
     [[nodiscard]] bool empty() const noexcept {
-        return calls.empty();
+        return size() == 0u;
     }
 
     /**
@@ -171,8 +181,12 @@ public:
      * @param args Arguments to use to invoke listeners.
      */
     void publish(Args... args) const {
+        const publishing_guard guard{*this};
+
         for(auto pos = calls.size(); pos; --pos) {
-            calls[pos - 1u](args...);
+            if(const auto call = calls[pos - 1u]; call) {
+                call(args...);
+            }
         }
     }
 
@@ -192,9 +206,17 @@ public:
      */
     template<typename Func>
     void collect(Func func, Args... args) const {
+        const publishing_guard guard{*this};
+
         for(auto pos = calls.size(); pos; --pos) {
+            const auto call = calls[pos - 1u];
+
+            if(!call) {
+                continue;
+            }
+
             if constexpr(stl::is_void_v<Ret> || !stl::is_invocable_v<Func, Ret>) {
-                calls[pos - 1u](args...);
+                call(args...);
 
                 if constexpr(stl::is_invocable_r_v<bool, Func>) {
                     if(func()) {
@@ -204,17 +226,42 @@ public:
                     func();
                 }
             } else if constexpr(stl::is_invocable_r_v<bool, Func, Ret>) {
-                if(func(calls[pos - 1u](args...))) {
+                if(func(call(args...))) {
                     break;
                 }
             } else {
-                func(calls[pos - 1u](args...));
+                func(call(args...));
             }
         }
     }
 
 private:
-    container_type calls;
+    struct publishing_guard {
+        explicit publishing_guard(const sigh &ref) noexcept
+            : signal{ref} {
+            ++signal.publishing;
+        }
+
+        ~publishing_guard() {
+            signal.release();
+        }
+
+        const sigh &signal;
+    };
+
+    void release() const {
+        if(--publishing == 0u) {
+            for(auto pos = calls.size(); pos; --pos) {
+                if(!calls[pos - 1u]) {
+                    calls[pos - 1u] = stl::move(calls.back());
+                    calls.pop_back();
+                }
+            }
+        }
+    }
+
+    mutable container_type calls;
+    mutable size_type publishing{};
 };
 
 /**
@@ -376,8 +423,14 @@ class sink<sigh<Ret(Args...), Allocator>> {
 
         for(auto pos = ref.calls.size(); pos; --pos) {
             if(auto &elem = ref.calls[pos - 1u]; callback(elem)) {
-                elem = stl::move(ref.calls.back());
-                ref.calls.pop_back();
+                if(ref.publishing) {
+                    // do not move listeners around while publishing, the
+                    // signal removes the marked ones when it returns
+                    elem.reset();
+                } else {
+                    elem = stl::move(ref.calls.back());
+                    ref.calls.pop_back();
+                }
             }
         }
     }
@@ -540,7 +593,15 @@ public:
 
     /*! @brief Disconnects all the listeners from a signal. */
     void disconnect() {
-        signal_or_assert().calls.clear();
+        auto &ref = signal_or_assert();
+
+        if(ref.publishing) {
+            for(auto &&call: ref.calls) {
+                call.reset();
+            }
+        } else {
+            ref.calls.clear();
+        }
     }
 
     /**
