@@ -101,6 +101,8 @@ TYPED_TEST(Storage, StorageLike) {
     static_assert(!entt::storage_like<const int>);
     static_assert(entt::storage_like<entt::basic_storage<value_type, entity_type>>);
     static_assert(entt::storage_like<const entt::basic_storage<value_type, entity_type>>);
+    static_assert(entt::sparse_set_like<entt::basic_storage<value_type, entity_type>>);
+    static_assert(entt::sparse_set_like<const entt::basic_storage<value_type, entity_type>>);
 }
 
 TYPED_TEST(Storage, Constructors) {

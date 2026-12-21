@@ -105,17 +105,9 @@ TEST_F(EntityCopy, CrossRegistry) {
     ASSERT_FALSE((dst.template all_of<int, char>(copy)));
 
     for(auto [id, storage]: src.storage()) {
-        if(storage.contains(entity)) {
-            auto *other = dst.storage(id);
-
-            if(other == nullptr) {
-                using namespace entt::literals;
-                entt::resolve(storage.info()).invoke("storage"_hs, {}, entt::forward_as_meta(dst), id);
-                other = dst.storage(id);
-            }
-
-            other->push(copy, storage.value(entity));
-        }
+        using namespace entt::literals;
+        entt::resolve(storage.info()).invoke("storage"_hs, {}, entt::forward_as_meta(dst), id);
+        dst.storage(id)->push(copy, storage.value(entity));
     }
 
     ASSERT_EQ(src.storage<my_entity>().size(), 1u);

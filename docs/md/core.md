@@ -385,9 +385,10 @@ in-place constructed value and adds some functions on top of it to make it
 suitable for use with input iterators:
 
 ```cpp
+template<typename first_type, typename second_type>
 struct iterator_type {
     using value_type = std::pair<first_type, second_type>;
-    using pointer = input_iterator_pointer<value_type>;
+    using pointer = entt::input_iterator_pointer<value_type>;
     using reference = value_type;
     using difference_type = std::ptrdiff_t;
     using iterator_category = std::input_iterator_tag;
@@ -630,7 +631,7 @@ This is the information made available by `type_info`:
 * The index associated with a given type:
 
   ```cpp
-  auto idx = entt::type_id<a_type>().index();
+  auto idx = entt::type_index<a_type>::value();
   ```
 
   This is also an alias for the following:
@@ -654,7 +655,7 @@ This is the information made available by `type_info`:
 * The name associated with a given type:
 
   ```cpp
-  auto name = entt::type_id<my_type>().name();
+  auto name = entt::type_id<a_type>().name();
   ```
 
   This is also an alias for the following:
@@ -758,8 +759,8 @@ when members are passed as template arguments.<br/>
 The purpose of this utility is to extract the class type in a few lines of code:
 
 ```cpp
-template<typename Member>
-using clazz = entt::member_class_t<Member>;
+template<auto Member>
+using clazz = entt::member_class_t<decltype(Member)>;
 ```
 
 ### N-th argument
