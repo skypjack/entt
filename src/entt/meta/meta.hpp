@@ -171,11 +171,12 @@ class meta_any final {
         if constexpr(is_meta_pointer_like_v<Type>) {
             if constexpr(!stl::is_void_v<stl::remove_const_t<typename stl::pointer_traits<Type>::element_type>>) {
                 elem.dereference = +[](const meta_any &value) {
+                    const auto &pointer_like = any_cast<const Type &>(value.storage);
+
                     if constexpr(stl::is_constructible_v<bool, Type>) {
-                        const auto &pointer_like = any_cast<const Type &>(value.storage);
                         return pointer_like ? forward_as_meta(*value.ctx, adl_meta_pointer_like<Type>::dereference(pointer_like)) : meta_any{meta_ctx_arg, *value.ctx};
                     } else {
-                        return forward_as_meta(*value.ctx, adl_meta_pointer_like<Type>::dereference(any_cast<const Type &>(value.storage)));
+                        return forward_as_meta(*value.ctx, adl_meta_pointer_like<Type>::dereference(pointer_like));
                     }
                 };
             }
