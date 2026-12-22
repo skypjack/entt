@@ -282,6 +282,23 @@ void davey(storage_like auto &storage) {
 }
 
 /**
+ * @brief ImGui-based introspection tool for sparse set types.
+ * @param ctx The context from which to search for meta types.
+ * @param storage An instance of the sparse set type.
+ */
+void davey(const meta_ctx &ctx, sparse_set_like auto &storage) {
+    internal::present_storage(ctx, storage);
+}
+
+/**
+ * @brief ImGui-based introspection tool for sparse set types.
+ * @param storage An instance of the sparse set type.
+ */
+void davey(sparse_set_like auto &storage) {
+    davey(locator<meta_ctx>::value_or(), storage);
+}
+
+/**
  * @brief ImGui-based introspection tool for view types.
  * @tparam Get Types of storage iterated by the view.
  * @tparam Exclude Types of storage used to filter the view.
