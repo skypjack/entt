@@ -1,0 +1,51 @@
+name: pong
+
+on: [push]
+
+jobs:
+
+  linux:
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v6
+    - name: Install required packages
+      run: |
+        sudo apt update
+        sudo apt install -y \
+            build-essential \
+            git \
+            make \
+            pkg-config \
+            cmake
+    - name: Compile pong
+      working-directory: build
+      run: |
+        cmake -DENTT_BUILD_PONG=ON ..
+        make -j4
+
+  windows:
+    timeout-minutes: 15
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v6
+    - uses: seanmiddleditch/gha-setup-ninja@master
+    - name: Compile pong
+      working-directory: build
+      run: |
+        cmake -DENTT_BUILD_PONG=ON .. -G Ninja
+        cmake --build . -j 4
+
+  macos:
+    timeout-minutes: 15
+    runs-on: macOS-latest
+
+    steps:
+    - uses: actions/checkout@v6
+    - name: Compile pong
+      working-directory: build
+      run: |
+        cmake -DENTT_BUILD_PONG=ON ..
+        make -j4

@@ -350,7 +350,7 @@ if(ENTT_INSTALL)
     export(PACKAGE EnTT)
 endif()
 
-# Tests and testbed
+# Tests
 
 option(ENTT_BUILD_TESTING "Enable building tests." OFF)
 
@@ -365,16 +365,19 @@ if(ENTT_BUILD_TESTING)
     option(ENTT_BUILD_LIB "Build lib tests." OFF)
     option(ENTT_BUILD_SNAPSHOT "Build snapshot test with Cereal." OFF)
     option(ENTT_BUILD_TOOLS "Build tools tests." OFF)
-    option(ENTT_BUILD_TESTBED "Build testbed." OFF)
     
     include(CTest)
     enable_testing()
 
     add_subdirectory(test)
+endif()
 
-    if(ENTT_BUILD_TESTBED)
-        add_subdirectory(testbed)
-    endif()
+# Pong game
+
+option(ENTT_BUILD_PONG "Build pong game." OFF)
+
+if(ENTT_BUILD_PONG)
+    add_subdirectory(pong)
 endif()
 
 # Documentation
