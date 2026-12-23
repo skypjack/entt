@@ -1039,6 +1039,7 @@ public:
         if constexpr(sizeof...(Index) == 0) {
             return storage()->get_as_tuple(entt);
         } else {
+            static_assert(sizeof...(Index) == 1, "Invalid index");
             return storage<Index...>()->get(entt);
         }
     }
