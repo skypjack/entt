@@ -67,6 +67,7 @@ Many thanks to [these people](https://skypjack.github.io/sponsorship/) and
   * [pkg-config](#pkg-config)
 * [Documentation](#documentation)
 * [Tests](#tests)
+* [Pong](#pong)
 * [EnTT in Action](#entt-in-action)
 * [Extensions](#extensions)
 * [Contributors](#contributors)
@@ -387,6 +388,16 @@ To build the most basic set of tests:
 * `$ make test`
 
 Note that benchmarks are not part of this set.
+
+# Pong
+
+`pong` is a mini example of an entity-component system built with `EnTT` and
+`SDL3`, with `ImGui` for the hud and for the `Davey` window.<br/>
+It's optional and it is not built by default:
+
+    $ cd build
+    $ cmake -DENTT_BUILD_PONG=ON ..
+    $ make pong
 
 # EnTT in Action
 
