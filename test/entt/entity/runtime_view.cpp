@@ -9,6 +9,7 @@
 #include <entt/entity/runtime_view.hpp>
 #include <entt/entity/storage.hpp>
 #include "../../common/linter.hpp"
+#include "../../common/throwing_allocator.hpp"
 #include "../../common/value_type.h"
 
 template<typename Type>
@@ -268,6 +269,24 @@ TYPED_TEST(RuntimeView, Iterator) {
 
     ASSERT_EQ(*begin, entity);
     ASSERT_EQ(*begin.operator->(), entity);
+}
+
+TYPED_TEST(RuntimeView, CustomAllocator) {
+    using common_type = TestFixture::type::common_type;
+
+    std::tuple<entt::storage<int>, entt::storage<char>> storage{};
+    const std::array entity{entt::entity{1}, entt::entity{3}};
+    entt::basic_runtime_view<common_type, test::throwing_allocator<common_type *>> view{};
+
+    std::get<0>(storage).emplace(entity[0u]);
+    std::get<0>(storage).emplace(entity[1u]);
+    std::get<1>(storage).emplace(entity[1u]);
+
+    view.iterate(std::get<0>(storage)).exclude(std::get<1>(storage));
+
+    ASSERT_EQ(std::distance(view.begin(), view.end()), 1);
+    ASSERT_EQ(*view.begin(), entity[0u]);
+    ASSERT_EQ(*std::prev(view.end()), entity[0u]);
 }
 
 TYPED_TEST(RuntimeView, Contains) {

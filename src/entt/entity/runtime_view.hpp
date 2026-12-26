@@ -14,7 +14,7 @@ namespace entt {
 /*! @cond ENTT_INTERNAL */
 namespace internal {
 
-template<typename Set>
+template<typename Set, typename Container>
 class runtime_view_iterator final {
     using iterator_type = Set::iterator;
     using iterator_traits = stl::iterator_traits<iterator_type>;
@@ -38,7 +38,7 @@ public:
           it{},
           tombstone_check{} {}
 
-    runtime_view_iterator(const stl::vector<Set *> &cpools, iterator_type curr, const stl::vector<Set *> &ignore) noexcept
+    runtime_view_iterator(const Container &cpools, iterator_type curr, const Container &ignore) noexcept
         : pools{&cpools},
           filter{&ignore},
           it{curr},
@@ -83,8 +83,8 @@ public:
     }
 
 private:
-    const stl::vector<Set *> *pools;
-    const stl::vector<Set *> *filter;
+    const Container *pools;
+    const Container *filter;
     iterator_type it;
     bool tombstone_check;
 };
@@ -139,7 +139,7 @@ public:
     /*! @brief Common type among all storage types. */
     using common_type = Type;
     /*! @brief Bidirectional iterator type. */
-    using iterator = internal::runtime_view_iterator<common_type>;
+    using iterator = internal::runtime_view_iterator<common_type, container_type>;
 
     /*! @brief Default constructor to use to create empty, invalid views. */
     basic_runtime_view() noexcept
