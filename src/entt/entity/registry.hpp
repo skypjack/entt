@@ -335,9 +335,9 @@ public:
      */
     basic_registry(const size_type count, const allocator_type &allocator = allocator_type{})
         : vars{allocator},
+          entities{allocator},
           pools{allocator},
-          groups{allocator},
-          entities{allocator} {
+          groups{allocator} {
         pools.reserve(count);
         rebind();
     }
@@ -351,9 +351,9 @@ public:
      */
     basic_registry(basic_registry &&other) noexcept
         : vars{stl::move(other.vars)},
+          entities{stl::move(other.entities)},
           pools{stl::move(other.pools)},
-          groups{stl::move(other.groups)},
-          entities{stl::move(other.entities)} {
+          groups{stl::move(other.groups)} {
         rebind();
     }
 
@@ -384,9 +384,9 @@ public:
         using stl::swap;
 
         swap(vars, other.vars);
+        swap(entities, other.entities);
         swap(pools, other.pools);
         swap(groups, other.groups);
-        swap(entities, other.entities);
 
         rebind();
         other.rebind();
@@ -1202,9 +1202,9 @@ public:
 
 private:
     context vars;
+    storage_for_type<entity_type> entities;
     pool_container_type pools;
     group_container_type groups;
-    storage_for_type<entity_type> entities;
 };
 
 /**
