@@ -4,6 +4,7 @@
 #include "../config/config.h"
 #include "../core/algorithm.hpp"
 #include "../core/fwd.hpp"
+#include "../core/hashed_string.hpp"
 #include "../core/iterator.hpp"
 #include "../core/type_info.hpp"
 #include "../core/type_traits.hpp"
@@ -237,6 +238,27 @@ private:
     common_type elem;
 };
 
+template<typename... Owned, typename... Get, typename... Exclude>
+[[nodiscard]] constexpr id_type group_id(owned_t<Owned...>, get_t<Get...>, exclude_t<Exclude...>) noexcept {
+    using params = fnv_1a_params<>;
+    id_type value = params::offset;
+
+    const auto mix = [&value](const id_type hash) noexcept {
+        for(stl::size_t pos{}; pos < sizeof(id_type); ++pos) {
+            value = (value ^ static_cast<id_type>((hash >> (pos * 8u)) & 0xFFu)) * params::prime;
+        }
+    };
+
+    mix(static_cast<id_type>(sizeof...(Owned)));
+    (mix(entt::type_hash<stl::remove_const_t<typename Owned::element_type>>::value()), ...);
+    mix(static_cast<id_type>(sizeof...(Get)));
+    (mix(entt::type_hash<stl::remove_const_t<typename Get::element_type>>::value()), ...);
+    mix(static_cast<id_type>(sizeof...(Exclude)));
+    (mix(entt::type_hash<stl::remove_const_t<typename Exclude::element_type>>::value()), ...);
+
+    return value;
+}
+
 } // namespace internal
 /*! @endcond */
 
@@ -308,7 +330,7 @@ public:
      * @return Group opaque identifier.
      */
     static id_type group_id() noexcept {
-        return type_hash<basic_group<owned_t<>, get_t<stl::remove_const_t<Get>...>, exclude_t<stl::remove_const_t<Exclude>...>>>::value();
+        return internal::group_id(owned_t<>{}, get_t<Get...>{}, exclude_t<Exclude...>{});
     }
 
     /*! @brief Default constructor to use to create empty, invalid groups. */
@@ -722,7 +744,7 @@ public:
      * @return Group opaque identifier.
      */
     static id_type group_id() noexcept {
-        return type_hash<basic_group<owned_t<stl::remove_const_t<Owned>...>, get_t<stl::remove_const_t<Get>...>, exclude_t<stl::remove_const_t<Exclude>...>>>::value();
+        return internal::group_id(owned_t<Owned...>{}, get_t<Get...>{}, exclude_t<Exclude...>{});
     }
 
     /*! @brief Default constructor to use to create empty, invalid groups. */
