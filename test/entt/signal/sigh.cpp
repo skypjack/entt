@@ -53,6 +53,21 @@ void connect_and_auto_disconnect(entt::sigh<void(int &)> &sigh, const int &) {
     sink.disconnect<&connect_and_auto_disconnect>(sigh);
 }
 
+struct sigh_disconnector {
+    void disconnect_f(int &) {
+        ++cnt;
+        entt::sink{*sigh}.disconnect<&sigh_listener::f>();
+    }
+
+    void disconnect_all(int &) {
+        ++cnt;
+        entt::sink{*sigh}.disconnect();
+    }
+
+    entt::sigh<void(int &)> *sigh{};
+    int cnt{0};
+};
+
 ENTT_DEBUG_TEST(SinkDeathTest, Invalid) {
     sigh_listener listener;
     entt::sigh<void(int &)> sigh;
@@ -502,6 +517,73 @@ TEST(SigH, ConnectAndAutoDisconnect) {
     ASSERT_FALSE(listener.val);
     ASSERT_EQ(sigh.size(), 2u);
     ASSERT_EQ(value, 1);
+}
+
+TEST(SigH, DisconnectOnPublish) {
+    sigh_listener listener;
+    entt::sigh<void(int &)> sigh;
+    entt::sink sink{sigh};
+    sigh_disconnector disconnector{&sigh};
+    int value = 0;
+
+    sink.connect<&sigh_listener::f>();
+    sink.connect<&sigh_listener::g>(listener);
+    sink.connect<&sigh_disconnector::disconnect_f>(disconnector);
+
+    // disconnecting a listener that has not run yet neither calls the
+    // disconnecting listener twice nor calls the disconnected one
+    sigh.publish(value);
+
+    ASSERT_EQ(disconnector.cnt, 1);
+    ASSERT_TRUE(listener.val);
+    ASSERT_EQ(value, 0);
+    ASSERT_EQ(sigh.size(), 2u);
+
+    sigh.publish(value);
+
+    ASSERT_EQ(disconnector.cnt, 2);
+    ASSERT_FALSE(listener.val);
+    ASSERT_EQ(value, 0);
+}
+
+TEST(SigH, DisconnectAllOnPublish) {
+    sigh_listener listener;
+    entt::sigh<void(int &)> sigh;
+    entt::sink sink{sigh};
+    sigh_disconnector disconnector{&sigh};
+    int value = 0;
+
+    sink.connect<&sigh_listener::f>();
+    sink.connect<&sigh_listener::g>(listener);
+    sink.connect<&sigh_disconnector::disconnect_all>(disconnector);
+
+    sigh.publish(value);
+
+    ASSERT_EQ(disconnector.cnt, 1);
+    ASSERT_FALSE(listener.val);
+    ASSERT_EQ(value, 0);
+    ASSERT_TRUE(sigh.empty());
+}
+
+TEST(SigH, DisconnectOnCollect) {
+    sigh_listener listener;
+    entt::sigh<void(int &)> sigh;
+    entt::sink sink{sigh};
+    sigh_disconnector disconnector{&sigh};
+    int value = 0;
+    int cnt = 0;
+
+    sink.connect<&sigh_listener::f>();
+    sink.connect<&sigh_listener::g>(listener);
+    sink.connect<&sigh_disconnector::disconnect_f>(disconnector);
+
+    sigh.collect([&cnt]() { ++cnt; }, value);
+
+    ASSERT_EQ(cnt, 2);
+    ASSERT_EQ(disconnector.cnt, 1);
+    ASSERT_TRUE(listener.val);
+    ASSERT_EQ(value, 0);
+    ASSERT_EQ(sigh.size(), 2u);
 }
 
 TEST(SigH, CustomAllocator) {
