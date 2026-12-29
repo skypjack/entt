@@ -362,6 +362,15 @@ The documentation is based on [doxygen](http://www.doxygen.nl/). To build it:
     $ cmake .. -DENTT_BUILD_DOCS=ON
     $ make
 
+When Doxygen is found, CMake also downloads the `doxygen-awesome-css` theme at
+configuration time. For an offline documentation build, unpack the theme in a
+local directory and point CMake at it instead:
+
+    $ cmake .. -DENTT_BUILD_DOCS=ON -DFETCHCONTENT_SOURCE_DIR_DOXYGEN-AWESOME-CSS=/path/to/doxygen-awesome-css
+
+If you only need to build or install the library, leave `ENTT_BUILD_DOCS` off
+(the default).
+
 The API reference is created in HTML format in the `build/docs/html` directory.
 To navigate it with your favorite browser:
 
