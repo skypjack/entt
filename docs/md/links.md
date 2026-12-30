@@ -255,6 +255,8 @@ I hope the following lists can grow much more in the future.
   * [KODZA](https://gitlab.com/arqitek/kodza/): A work in progress game engine.
   * [Omnix](https://github.com/Ace-codes-swift/Omnix): An under-development,
     multi-purpose 3D engine for `macOS`, using `EnTT` for the ECS.
+  * [Conqueror's Engine](https://github.com/conquerorsengine/conqueror): an open
+    source 2D and 3D game engine with an editor, written in C++23.
 
 ## Articles, videos and blog posts:
 
