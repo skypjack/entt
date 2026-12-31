@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <stdexcept>
 #include <utility>
 #include <gtest/gtest.h>
 #include <entt/core/any.hpp>
@@ -1688,4 +1689,42 @@ TEST_F(MetaAny, NonCopyableType) {
 
     ASSERT_TRUE(any);
     ASSERT_FALSE(copy);
+}
+
+TEST_F(MetaAny, CopyAssignmentExceptionSafety) {
+    struct throwing_fat {
+        throwing_fat(bool mode)
+            : trigger{mode} {}
+
+        throwing_fat(const throwing_fat &other)
+            : trigger{other.trigger} {
+            if(trigger) {
+                throw std::runtime_error{"copy"};
+            }
+        }
+
+        throwing_fat(throwing_fat &&other) noexcept = default;
+        ~throwing_fat() = default;
+
+        std::array<double, 4u> pad{};
+        bool trigger{};
+    };
+
+    using namespace entt::literals;
+
+    auto ctx1 = std::make_unique<entt::meta_ctx>();
+    entt::meta_ctx ctx2{};
+
+    entt::meta_factory<int>{*ctx1}.type("t1"_hs);
+    entt::meta_factory<throwing_fat>{ctx2}.type("t2"_hs);
+
+    entt::meta_any any{*ctx1, 123};
+    const entt::meta_any other{ctx2, std::in_place_type<throwing_fat>, true};
+
+    ASSERT_THROW((any = other), std::runtime_error);
+    ASSERT_TRUE(any);
+    ASSERT_EQ(&any.type().context(), ctx1.get());
+    ASSERT_EQ(any.cast<int>(), 123);
+
+    ctx1.reset();
 }
