@@ -137,9 +137,16 @@ public:
     group_handler(stl::tuple<OGType &...> ogpool, stl::tuple<EType &...> epool)
         : pools{stl::apply([](auto &&...cpool) { return stl::array<common_type *, (Owned + Get)>{&cpool...}; }, ogpool)},
           filter{stl::apply([](auto &&...cpool) { return stl::array<common_type *, Exclude>{&cpool...}; }, epool)} {
-        stl::apply([this](auto &...cpool) { ((cpool.on_construct().template connect<&group_handler::push_on_construct>(*this), cpool.on_destroy().template connect<&group_handler::remove_if>(*this)), ...); }, ogpool);
-        stl::apply([this](auto &...cpool) { ((cpool.on_construct().template connect<&group_handler::remove_if>(*this), cpool.on_destroy().template connect<&group_handler::push_on_destroy>(*this)), ...); }, epool);
-        common_setup();
+        ENTT_TRY {
+            stl::apply([this](auto &...cpool) { ((cpool.on_construct().template connect<&group_handler::push_on_construct>(*this), cpool.on_destroy().template connect<&group_handler::remove_if>(*this)), ...); }, ogpool);
+            stl::apply([this](auto &...cpool) { ((cpool.on_construct().template connect<&group_handler::remove_if>(*this), cpool.on_destroy().template connect<&group_handler::push_on_destroy>(*this)), ...); }, epool);
+            common_setup();
+        }
+        ENTT_CATCH {
+            stl::apply([this](auto &...cpool) { ((cpool.on_construct().disconnect(this), cpool.on_destroy().disconnect(this)), ...); }, ogpool);
+            stl::apply([this](auto &...cpool) { ((cpool.on_construct().disconnect(this), cpool.on_destroy().disconnect(this)), ...); }, epool);
+            ENTT_THROW;
+        }
     }
 
     [[nodiscard]] bool owned(const id_type hash) const noexcept override {
@@ -209,9 +216,16 @@ public:
         : pools{stl::apply([](auto &&...cpool) { return stl::array<common_type *, Get>{&cpool...}; }, gpool)},
           filter{stl::apply([](auto &&...cpool) { return stl::array<common_type *, Exclude>{&cpool...}; }, epool)},
           elem{allocator} {
-        stl::apply([this](auto &...cpool) { ((cpool.on_construct().template connect<&group_handler::push_on_construct>(*this), cpool.on_destroy().template connect<&group_handler::remove_if>(*this)), ...); }, gpool);
-        stl::apply([this](auto &...cpool) { ((cpool.on_construct().template connect<&group_handler::remove_if>(*this), cpool.on_destroy().template connect<&group_handler::push_on_destroy>(*this)), ...); }, epool);
-        common_setup();
+        ENTT_TRY {
+            stl::apply([this](auto &...cpool) { ((cpool.on_construct().template connect<&group_handler::push_on_construct>(*this), cpool.on_destroy().template connect<&group_handler::remove_if>(*this)), ...); }, gpool);
+            stl::apply([this](auto &...cpool) { ((cpool.on_construct().template connect<&group_handler::remove_if>(*this), cpool.on_destroy().template connect<&group_handler::push_on_destroy>(*this)), ...); }, epool);
+            common_setup();
+        }
+        ENTT_CATCH {
+            stl::apply([this](auto &...cpool) { ((cpool.on_construct().disconnect(this), cpool.on_destroy().disconnect(this)), ...); }, gpool);
+            stl::apply([this](auto &...cpool) { ((cpool.on_construct().disconnect(this), cpool.on_destroy().disconnect(this)), ...); }, epool);
+            ENTT_THROW;
+        }
     }
 
     [[nodiscard]] common_type &handle() noexcept {
