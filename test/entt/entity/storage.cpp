@@ -308,6 +308,7 @@ TYPED_TEST(Storage, Iterator) {
     ASSERT_EQ(begin--, pool.end());
 
     ASSERT_EQ(begin + 1, pool.end());
+    ASSERT_EQ(1 + begin, pool.end());
     ASSERT_EQ(end - 1, pool.begin());
 
     ASSERT_EQ(++begin, pool.end());
@@ -374,6 +375,7 @@ TYPED_TEST(Storage, ConstIterator) {
     ASSERT_EQ(cbegin--, pool.cend());
 
     ASSERT_EQ(cbegin + 1, pool.cend());
+    ASSERT_EQ(1 + cbegin, pool.cend());
     ASSERT_EQ(cend - 1, pool.cbegin());
 
     ASSERT_EQ(++cbegin, pool.cend());

@@ -184,6 +184,7 @@ TEST(Table, Iterator) {
     ASSERT_EQ(begin--, table.end());
 
     ASSERT_EQ(begin + 1, table.end());
+    ASSERT_EQ(1 + begin, table.end());
     ASSERT_EQ(end - 1, table.begin());
 
     ASSERT_EQ(++begin, table.end());
@@ -239,6 +240,7 @@ TEST(Table, ConstIterator) {
     ASSERT_EQ(cbegin--, table.cend());
 
     ASSERT_EQ(cbegin + 1, table.cend());
+    ASSERT_EQ(1 + cbegin, table.cend());
     ASSERT_EQ(cend - 1, table.cbegin());
 
     ASSERT_EQ(++cbegin, table.cend());

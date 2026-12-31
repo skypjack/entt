@@ -84,6 +84,10 @@ public:
         return (copy += value);
     }
 
+    friend constexpr storage_iterator operator+(const difference_type value, const storage_iterator &iter) noexcept {
+        return iter + value;
+    }
+
     constexpr storage_iterator &operator-=(const difference_type value) noexcept {
         return (*this += -value);
     }

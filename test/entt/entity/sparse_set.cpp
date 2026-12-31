@@ -632,6 +632,7 @@ TYPED_TEST(SparseSet, Iterator) {
         ASSERT_EQ(begin--, set.end());
 
         ASSERT_EQ(begin + 1, set.end());
+        ASSERT_EQ(1 + begin, set.end());
         ASSERT_EQ(end - 1, set.begin());
 
         ASSERT_EQ(++begin, set.end());

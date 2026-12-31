@@ -206,6 +206,7 @@ TEST(DenseMap, Iterator) {
     ASSERT_EQ(begin--, map.end());
 
     ASSERT_EQ(begin + 1, map.end());
+    ASSERT_EQ(1 + begin, map.end());
     ASSERT_EQ(end - 1, map.begin());
 
     ASSERT_EQ(++begin, map.end());
@@ -259,6 +260,7 @@ TEST(DenseMap, ConstIterator) {
     ASSERT_EQ(cbegin--, map.cend());
 
     ASSERT_EQ(cbegin + 1, map.cend());
+    ASSERT_EQ(1 + cbegin, map.cend());
     ASSERT_EQ(cend - 1, map.cbegin());
 
     ASSERT_EQ(++cbegin, map.cend());
