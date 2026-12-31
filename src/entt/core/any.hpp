@@ -132,51 +132,64 @@ class basic_any: private internal::basic_any_storage<Len, Align> {
     decltype(auto) initialize([[maybe_unused]] auto &&...args) {
         using plain_type = stl::remove_cvref_t<Type>;
 
-        vtable.op = basic_op<plain_type>;
-        vtable.type = &type_id<plain_type>;
-        underlying_type = type_hash<plain_type>::value();
-
         if constexpr(stl::is_void_v<Type>) {
+            vtable.op = basic_op<plain_type>;
+            vtable.type = &type_id<plain_type>;
+            underlying_type = type_hash<plain_type>::value();
             vtable.destroy = nullptr;
             mode = any_policy::empty;
             this->instance = nullptr;
         } else if constexpr(stl::is_lvalue_reference_v<Type>) {
-            vtable.destroy = nullptr;
-            using non_reference_type = stl::remove_reference_t<Type>;
-            mode = stl::is_const_v<non_reference_type> ? any_policy::cref : any_policy::ref;
             static_assert((stl::is_lvalue_reference_v<decltype(args)> && ...) && (sizeof...(args) == 1u), "Invalid arguments");
             // NOLINTNEXTLINE(bugprone-multi-level-implicit-pointer-conversion)
             this->instance = (stl::addressof(args), ...);
+            vtable.op = basic_op<plain_type>;
+            vtable.type = &type_id<plain_type>;
+            underlying_type = type_hash<plain_type>::value();
+            vtable.destroy = nullptr;
+            using non_reference_type = stl::remove_reference_t<Type>;
+            mode = stl::is_const_v<non_reference_type> ? any_policy::cref : any_policy::ref;
             return *static_cast<non_reference_type *>(const_cast<constness_as_t<void, non_reference_type> *>(this->instance));
         } else if constexpr(in_situ_v<plain_type>) {
+            plain_type *elem = nullptr;
+
+            if constexpr(stl::is_aggregate_v<plain_type> && (sizeof...(args) != 0u || !stl::is_default_constructible_v<plain_type>)) {
+                elem = ::new(&this->buffer) plain_type{stl::forward<decltype(args)>(args)...};
+            } else {
+                // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-array-to-pointer-decay)
+                elem = ::new(&this->buffer) plain_type(stl::forward<decltype(args)>(args)...);
+            }
+
             if constexpr(stl::is_trivially_destructible_v<plain_type>) {
                 vtable.destroy = nullptr;
             } else {
                 vtable.destroy = &basic_deleter<plain_type>;
             }
 
+            vtable.op = basic_op<plain_type>;
+            vtable.type = &type_id<plain_type>;
+            underlying_type = type_hash<plain_type>::value();
             mode = any_policy::embedded;
-
-            if constexpr(stl::is_aggregate_v<plain_type> && (sizeof...(args) != 0u || !stl::is_default_constructible_v<plain_type>)) {
-                return *::new(&this->buffer) plain_type{stl::forward<decltype(args)>(args)...};
-            } else {
-                // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-array-to-pointer-decay)
-                return *::new(&this->buffer) plain_type(stl::forward<decltype(args)>(args)...);
-            }
+            return *elem;
         } else {
-            vtable.destroy = &basic_deleter<plain_type>;
-            mode = any_policy::dynamic;
+            plain_type *elem = nullptr;
 
             if constexpr(stl::is_aggregate_v<plain_type> && (sizeof...(args) != 0u || !stl::is_default_constructible_v<plain_type>)) {
-                this->instance = new plain_type{stl::forward<decltype(args)>(args)...};
+                elem = new plain_type{stl::forward<decltype(args)>(args)...};
             } else if constexpr(stl::is_array_v<plain_type>) {
                 static_assert(sizeof...(args) == 0u, "Invalid arguments");
-                this->instance = new plain_type[stl::extent_v<plain_type>]();
+                elem = new plain_type[stl::extent_v<plain_type>]();
             } else {
-                this->instance = new plain_type(stl::forward<decltype(args)>(args)...);
+                elem = new plain_type(stl::forward<decltype(args)>(args)...);
             }
 
-            return *static_cast<plain_type *>(const_cast<void *>(this->instance));
+            this->instance = elem;
+            vtable.op = basic_op<plain_type>;
+            vtable.type = &type_id<plain_type>;
+            underlying_type = type_hash<plain_type>::value();
+            vtable.destroy = &basic_deleter<plain_type>;
+            mode = any_policy::dynamic;
+            return *elem;
         }
     }
 
@@ -273,11 +286,10 @@ public:
     basic_any &operator=(const basic_any &other) {
         if(this != &other) {
             invoke_deleter_if_exists();
+            initialize<void>();
 
             if(other) {
                 other.vtable.op(request::copy, other, this);
-            } else {
-                initialize<void>();
             }
         }
 
@@ -429,6 +441,7 @@ public:
     template<typename Type>
     decltype(auto) emplace(auto &&...args) {
         invoke_deleter_if_exists();
+        initialize<void>();
         return initialize<Type>(stl::forward<decltype(args)>(args)...);
     }
 
