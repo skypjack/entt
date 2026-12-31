@@ -472,8 +472,8 @@ public:
      */
     template<typename Clazz, auto Candidate = &basic_reactive_mixin::emplace_element>
     basic_reactive_mixin &on_construct(const id_type id = type_hash<Clazz>::value()) {
-        auto curr = owner_or_assert().template storage<Clazz>(id).on_construct().template connect<Candidate>(*this);
-        conn.push_back(stl::move(curr));
+        conn.reserve(conn.size() + 1u);
+        conn.push_back(owner_or_assert().template storage<Clazz>(id).on_construct().template connect<Candidate>(*this));
         return *this;
     }
 
@@ -486,8 +486,8 @@ public:
      */
     template<typename Clazz, auto Candidate = &basic_reactive_mixin::emplace_element>
     basic_reactive_mixin &on_update(const id_type id = type_hash<Clazz>::value()) {
-        auto curr = owner_or_assert().template storage<Clazz>(id).on_update().template connect<Candidate>(*this);
-        conn.push_back(stl::move(curr));
+        conn.reserve(conn.size() + 1u);
+        conn.push_back(owner_or_assert().template storage<Clazz>(id).on_update().template connect<Candidate>(*this));
         return *this;
     }
 
@@ -500,8 +500,8 @@ public:
      */
     template<typename Clazz, auto Candidate = &basic_reactive_mixin::emplace_element>
     basic_reactive_mixin &on_destroy(const id_type id = type_hash<Clazz>::value()) {
-        auto curr = owner_or_assert().template storage<Clazz>(id).on_destroy().template connect<Candidate>(*this);
-        conn.push_back(stl::move(curr));
+        conn.reserve(conn.size() + 1u);
+        conn.push_back(owner_or_assert().template storage<Clazz>(id).on_destroy().template connect<Candidate>(*this));
         return *this;
     }
 

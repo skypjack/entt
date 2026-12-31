@@ -681,3 +681,27 @@ TYPED_TEST(ReactiveMixin, ThrowingAllocator) {
     ASSERT_TRUE(pool.contains(entity[0u]));
     ASSERT_FALSE(pool.contains(entity[1u]));
 }
+
+TYPED_TEST(ReactiveMixin, SignalConnectExceptionSafety) {
+    using value_type = TestFixture::type;
+    using storage_type = entt::reactive_mixin<entt::basic_storage<value_type, entt::entity, test::throwing_allocator<value_type>>>;
+    using registry_type = storage_type::registry_type;
+
+    registry_type registry;
+    auto &storage = registry.template storage<test::empty>();
+    storage_type pool{};
+
+    pool.bind(registry);
+
+    pool.get_allocator().template throw_counter<entt::connection>(0u);
+    ASSERT_THROW(pool.template on_construct<test::empty>(), test::throwing_allocator_exception);
+    ASSERT_TRUE(storage.on_construct().empty());
+
+    pool.get_allocator().template throw_counter<entt::connection>(0u);
+    ASSERT_THROW(pool.template on_update<test::empty>(), test::throwing_allocator_exception);
+    ASSERT_TRUE(storage.on_update().empty());
+
+    pool.get_allocator().template throw_counter<entt::connection>(0u);
+    ASSERT_THROW(pool.template on_destroy<test::empty>(), test::throwing_allocator_exception);
+    ASSERT_TRUE(storage.on_destroy().empty());
+}
