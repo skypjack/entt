@@ -66,6 +66,10 @@ public:
         return (copy += value);
     }
 
+    friend constexpr table_iterator operator+(const difference_type value, const table_iterator &iter) noexcept {
+        return iter + value;
+    }
+
     constexpr table_iterator &operator-=(const difference_type value) noexcept {
         return (*this += -value);
     }

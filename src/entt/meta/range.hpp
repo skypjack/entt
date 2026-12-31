@@ -60,6 +60,10 @@ struct meta_range_iterator final {
         return (copy += value);
     }
 
+    friend constexpr meta_range_iterator operator+(const difference_type value, const meta_range_iterator &iter) noexcept {
+        return iter + value;
+    }
+
     constexpr meta_range_iterator &operator-=(const difference_type value) noexcept {
         return (*this += -value);
     }

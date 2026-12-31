@@ -195,6 +195,7 @@ TEST(DenseSet, Iterator) {
     ASSERT_EQ(begin--, set.end());
 
     ASSERT_EQ(begin + 1, set.end());
+    ASSERT_EQ(1 + begin, set.end());
     ASSERT_EQ(end - 1, set.begin());
 
     ASSERT_EQ(++begin, set.end());
@@ -248,6 +249,7 @@ TEST(DenseSet, ConstIterator) {
     ASSERT_EQ(cbegin--, set.cend());
 
     ASSERT_EQ(cbegin + 1, set.cend());
+    ASSERT_EQ(1 + cbegin, set.cend());
     ASSERT_EQ(cend - 1, set.cbegin());
 
     ASSERT_EQ(++cbegin, set.cend());

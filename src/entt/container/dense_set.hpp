@@ -78,6 +78,10 @@ public:
         return (copy += value);
     }
 
+    friend constexpr dense_set_iterator operator+(const difference_type value, const dense_set_iterator &iter) noexcept {
+        return iter + value;
+    }
+
     constexpr dense_set_iterator &operator-=(const difference_type value) noexcept {
         return (*this += -value);
     }

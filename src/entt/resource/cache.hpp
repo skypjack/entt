@@ -74,6 +74,10 @@ public:
         return (copy += value);
     }
 
+    friend constexpr resource_cache_iterator operator+(const difference_type value, const resource_cache_iterator &iter) noexcept {
+        return iter + value;
+    }
+
     constexpr resource_cache_iterator &operator-=(const difference_type value) noexcept {
         return (*this += -value);
     }

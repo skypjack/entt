@@ -66,6 +66,10 @@ struct sparse_set_iterator final {
         return (copy += value);
     }
 
+    friend constexpr sparse_set_iterator operator+(const difference_type value, const sparse_set_iterator &iter) noexcept {
+        return iter + value;
+    }
+
     constexpr sparse_set_iterator &operator-=(const difference_type value) noexcept {
         return (*this += -value);
     }

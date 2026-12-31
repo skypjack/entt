@@ -109,6 +109,10 @@ public:
         return (copy += value);
     }
 
+    friend constexpr dense_map_iterator operator+(const difference_type value, const dense_map_iterator &iter) noexcept {
+        return iter + value;
+    }
+
     constexpr dense_map_iterator &operator-=(const difference_type value) noexcept {
         return (*this += -value);
     }

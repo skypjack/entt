@@ -390,6 +390,7 @@ TEST_F(Registry, RegistryStorageIterator) {
     ASSERT_EQ(begin--, iterable.end());
 
     ASSERT_EQ(begin + 1, iterable.end());
+    ASSERT_EQ(1 + begin, iterable.end());
     ASSERT_EQ(end - 1, iterable.begin());
 
     ASSERT_EQ(++begin, iterable.end());
@@ -437,6 +438,7 @@ TEST_F(Registry, RegistryConstStorageIterator) {
     ASSERT_EQ(begin--, iterable.end());
 
     ASSERT_EQ(begin + 1, iterable.end());
+    ASSERT_EQ(1 + begin, iterable.end());
     ASSERT_EQ(end - 1, iterable.begin());
 
     ASSERT_EQ(++begin, iterable.end());

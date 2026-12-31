@@ -52,6 +52,7 @@ TEST_F(MetaRange, Iterator) {
     ASSERT_EQ(begin--, range.end());
 
     ASSERT_EQ(begin + 1, range.end());
+    ASSERT_EQ(1 + begin, range.end());
     ASSERT_EQ(end - 1, range.begin());
 
     ASSERT_EQ(++begin, range.end());

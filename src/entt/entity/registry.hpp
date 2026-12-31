@@ -89,6 +89,10 @@ public:
         return (copy += value);
     }
 
+    friend constexpr registry_storage_iterator operator+(const difference_type value, const registry_storage_iterator &iter) noexcept {
+        return iter + value;
+    }
+
     constexpr registry_storage_iterator &operator-=(const difference_type value) noexcept {
         return (*this += -value);
     }

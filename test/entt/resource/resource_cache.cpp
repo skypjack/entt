@@ -171,6 +171,7 @@ TEST(ResourceCache, Iterator) {
     ASSERT_EQ(begin--, cache.end());
 
     ASSERT_EQ(begin + 1, cache.end());
+    ASSERT_EQ(1 + begin, cache.end());
     ASSERT_EQ(end - 1, cache.begin());
 
     ASSERT_EQ(++begin, cache.end());
@@ -226,6 +227,7 @@ TEST(ResourceCache, ConstIterator) {
     ASSERT_EQ(cbegin--, cache.cend());
 
     ASSERT_EQ(cbegin + 1, cache.cend());
+    ASSERT_EQ(1 + cbegin, cache.cend());
     ASSERT_EQ(cend - 1, cache.cbegin());
 
     ASSERT_EQ(++cbegin, cache.cend());
