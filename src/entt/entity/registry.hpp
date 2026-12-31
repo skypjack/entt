@@ -1092,7 +1092,17 @@ public:
             ENTT_ASSERT(stl::all_of(groups.cbegin(), groups.cend(), [](const auto &data) { return !(data.second->owned(type_id<Owned>().hash()) || ...); }), "Conflicting groups");
         }
 
-        groups.emplace(group_type::group_id(), handler);
+        ENTT_TRY {
+            groups.emplace(group_type::group_id(), handler);
+        }
+        ENTT_CATCH {
+            const auto *inst = handler.get();
+            ((assure<stl::remove_const_t<Owned>>().on_construct().disconnect(inst), assure<stl::remove_const_t<Owned>>().on_destroy().disconnect(inst)), ...);
+            ((assure<stl::remove_const_t<Get>>().on_construct().disconnect(inst), assure<stl::remove_const_t<Get>>().on_destroy().disconnect(inst)), ...);
+            ((assure<stl::remove_const_t<Exclude>>().on_construct().disconnect(inst), assure<stl::remove_const_t<Exclude>>().on_destroy().disconnect(inst)), ...);
+            ENTT_THROW;
+        }
+
         return {*handler};
     }
 

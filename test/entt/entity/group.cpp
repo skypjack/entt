@@ -2,7 +2,9 @@
 #include <array>
 #include <cstddef>
 #include <functional>
+#include <new>
 #include <tuple>
+#include <type_traits>
 #include <utility>
 #include <gtest/gtest.h>
 #include <entt/entity/entity.hpp>
@@ -1627,4 +1629,121 @@ ENTT_DEBUG_TEST(GroupOwningDeathTest, Overlapping) {
     ASSERT_DEATH((registry.group<char, float>(entt::get<float>, entt::exclude<double>)), "");
     ASSERT_DEATH(registry.group<char>(entt::get<int, float>, entt::exclude<double>), "");
     ASSERT_DEATH(registry.group<char>(entt::get<int>, entt::exclude<double, float>), "");
+}
+
+namespace {
+
+template<typename Type>
+struct group_throwing_allocator {
+    using value_type = Type;
+    using is_always_equal = std::false_type;
+
+    template<typename Other>
+    struct rebind {
+        using other = group_throwing_allocator<Other>;
+    };
+
+    group_throwing_allocator() noexcept = default;
+
+    explicit group_throwing_allocator(int *counter) noexcept
+        : throw_at{counter} {}
+
+    template<typename Other>
+    group_throwing_allocator(const group_throwing_allocator<Other> &other) noexcept
+        : throw_at{other.throw_at} {}
+
+    [[nodiscard]] Type *allocate(std::size_t length) {
+        if(throw_at != nullptr) {
+            if(*throw_at == 0) {
+                *throw_at = -1;
+                throw std::bad_alloc{};
+            }
+
+            if(*throw_at > 0) {
+                --(*throw_at);
+            }
+        }
+
+        return static_cast<Type *>(::operator new(length * sizeof(Type)));
+    }
+
+    void deallocate(Type *mem, std::size_t) noexcept {
+        ::operator delete(mem);
+    }
+
+    [[nodiscard]] bool operator==(const group_throwing_allocator &other) const noexcept {
+        return throw_at == other.throw_at;
+    }
+
+    int *throw_at{};
+};
+
+} // namespace
+
+TEST(GroupOwning, ExceptionSafety) {
+    using registry_type = entt::basic_registry<entt::entity, group_throwing_allocator<entt::entity>>;
+
+    for(int countdown = 0; countdown <= 10; ++countdown) {
+        int throw_at = -1;
+        registry_type registry{group_throwing_allocator<entt::entity>{&throw_at}};
+        const auto entity = registry.create();
+        registry.emplace<int>(entity, 1);
+        registry.emplace<double>(entity, 2.0);
+        registry.emplace<char>(entity, 'a');
+
+        throw_at = countdown;
+
+        try {
+            (void)registry.group<int>(entt::get<double>, entt::exclude<char>);
+        } catch(const std::bad_alloc &) {
+            throw_at = -1;
+            ASSERT_TRUE(registry.storage<int>().on_construct().empty());
+            ASSERT_TRUE(registry.storage<int>().on_destroy().empty());
+            ASSERT_TRUE(registry.storage<double>().on_construct().empty());
+            ASSERT_TRUE(registry.storage<double>().on_destroy().empty());
+            ASSERT_TRUE(registry.storage<char>().on_construct().empty());
+            ASSERT_TRUE(registry.storage<char>().on_destroy().empty());
+
+            const auto other = registry.create();
+            registry.emplace<int>(other, 2);
+            registry.emplace<double>(other, 3.0);
+            registry.emplace<char>(other, 'b');
+        }
+
+        throw_at = -1;
+    }
+}
+
+TEST(GroupNonOwning, ExceptionSafety) {
+    using registry_type = entt::basic_registry<entt::entity, group_throwing_allocator<entt::entity>>;
+
+    for(int countdown = 0; countdown <= 10; ++countdown) {
+        int throw_at = -1;
+        registry_type registry{group_throwing_allocator<entt::entity>{&throw_at}};
+        const auto entity = registry.create();
+        registry.emplace<int>(entity, 1);
+        registry.emplace<double>(entity, 2.0);
+        registry.emplace<char>(entity, 'a');
+
+        throw_at = countdown;
+
+        try {
+            (void)registry.group<>(entt::get<int, double>, entt::exclude<char>);
+        } catch(const std::bad_alloc &) {
+            throw_at = -1;
+            ASSERT_TRUE(registry.storage<int>().on_construct().empty());
+            ASSERT_TRUE(registry.storage<int>().on_destroy().empty());
+            ASSERT_TRUE(registry.storage<double>().on_construct().empty());
+            ASSERT_TRUE(registry.storage<double>().on_destroy().empty());
+            ASSERT_TRUE(registry.storage<char>().on_construct().empty());
+            ASSERT_TRUE(registry.storage<char>().on_destroy().empty());
+
+            const auto other = registry.create();
+            registry.emplace<int>(other, 2);
+            registry.emplace<double>(other, 3.0);
+            registry.emplace<char>(other, 'b');
+        }
+
+        throw_at = -1;
+    }
 }
