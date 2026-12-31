@@ -342,10 +342,8 @@ public:
      */
     meta_any &operator=(const meta_any &other) {
         if(this != &other) {
-            ctx = other.ctx;
-            storage = other.storage;
-            node = (other.storage && !storage) ? nullptr : other.node;
-            vtable = (other.storage && !storage) ? vtable_type{} : other.vtable;
+            meta_any copy{other};
+            *this = stl::move(copy);
         }
 
         return *this;
