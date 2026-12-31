@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <cstring>
 #include <memory>
+#include <stdexcept>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -1938,4 +1939,91 @@ TEST_F(Any, ClassLevelNewDelete) {
     ASSERT_TRUE(any);
     ASSERT_EQ(any.info(), entt::type_id<test::new_delete>());
     ASSERT_EQ(entt::any_cast<const test::new_delete &>(any).value, 3);
+}
+
+TEST_F(Any, ExceptionSafety) {
+    struct throwing_fat {
+        throwing_fat(int &cnt, bool mode)
+            : counter{&cnt},
+              trigger{mode} {}
+
+        throwing_fat(const throwing_fat &other)
+            : counter{other.counter},
+              trigger{other.trigger} {
+            if(trigger) {
+                throw std::runtime_error{"copy"};
+            }
+        }
+
+        throwing_fat(throwing_fat &&) noexcept = default;
+
+        ~throwing_fat() {
+            ++(*counter);
+        }
+
+        std::array<double, 4u> pad{};
+        int *counter{};
+        bool trigger{};
+    };
+
+    struct throwing_small {
+        throwing_small(int &cnt, bool mode)
+            : counter{&cnt},
+              trigger{mode} {}
+
+        throwing_small(const throwing_small &other)
+            : counter{other.counter},
+              trigger{other.trigger} {
+            if(trigger) {
+                throw std::runtime_error{"small copy"};
+            }
+        }
+
+        throwing_small(throwing_small &&) noexcept = default;
+
+        ~throwing_small() {
+            ++(*counter);
+        }
+
+        int *counter{};
+        bool trigger{};
+    };
+
+    int fat_dtors{};
+    int small_dtors{};
+
+    {
+        entt::any any{std::in_place_type<throwing_fat>, fat_dtors, false};
+        const throwing_fat src{fat_dtors, true};
+
+        ASSERT_THROW(any.emplace<throwing_fat>(src), std::runtime_error);
+        ASSERT_FALSE(any);
+        ASSERT_EQ(any.policy(), entt::any_policy::empty);
+        ASSERT_EQ(fat_dtors, 1);
+    }
+
+    ASSERT_EQ(fat_dtors, 2);
+
+    {
+        const entt::any src{std::in_place_type<throwing_small>, small_dtors, true};
+        ASSERT_THROW(([&src] {
+            const entt::any copy{src};
+            (void)copy;
+        }()), std::runtime_error);
+        ASSERT_EQ(small_dtors, 0);
+    }
+
+    ASSERT_EQ(small_dtors, 1);
+
+    {
+        int value = 42;
+        entt::any any{entt::forward_as_any(value)};
+        const entt::any src{std::in_place_type<throwing_small>, small_dtors, true};
+
+        ASSERT_THROW((any = src), std::runtime_error);
+        ASSERT_FALSE(any);
+        ASSERT_EQ(any.policy(), entt::any_policy::empty);
+    }
+
+    ASSERT_EQ(small_dtors, 2);
 }
