@@ -5,8 +5,10 @@
 #include <functional>
 #include <iterator>
 #include <memory>
+#include <new>
 #include <string>
 #include <tuple>
+#include <type_traits>
 #include <utility>
 #include <vector>
 #include <gtest/gtest.h>
@@ -1019,6 +1021,90 @@ TEST(DenseSet, ThrowingAllocator) {
 
     ASSERT_THROW(set.insert(0u), test::throwing_allocator_exception);
     ASSERT_FALSE(set.contains(0u));
+}
+
+namespace {
+
+template<typename Type>
+struct stateful_throwing_allocator {
+    using value_type = Type;
+    using is_always_equal = std::false_type;
+    using propagate_on_container_move_assignment = std::true_type;
+
+    template<typename Other>
+    struct rebind {
+        using other = stateful_throwing_allocator<Other>;
+    };
+
+    stateful_throwing_allocator() noexcept = default;
+
+    explicit stateful_throwing_allocator(int value, int *counter = nullptr) noexcept
+        : id{value},
+          throw_at{counter} {}
+
+    template<typename Other>
+    stateful_throwing_allocator(const stateful_throwing_allocator<Other> &other) noexcept
+        : id{other.id},
+          throw_at{other.throw_at} {}
+
+    [[nodiscard]] Type *allocate(std::size_t length) {
+        if(throw_at != nullptr) {
+            if(*throw_at == 0) {
+                *throw_at = -1;
+                throw std::bad_alloc{};
+            }
+
+            if(*throw_at > 0) {
+                --(*throw_at);
+            }
+        }
+
+        return static_cast<Type *>(::operator new(length * sizeof(Type)));
+    }
+
+    void deallocate(Type *mem, std::size_t) noexcept {
+        ::operator delete(mem);
+    }
+
+    [[nodiscard]] bool operator==(const stateful_throwing_allocator &other) const noexcept {
+        return id == other.id;
+    }
+
+    int id{};
+    int *throw_at{};
+};
+
+} // namespace
+
+TEST(DenseSet, MoveWithUnequalAllocatorExceptionSafety) {
+    using allocator = stateful_throwing_allocator<int>;
+    using set_type = entt::dense_set<int, std::hash<int>, std::equal_to<>, allocator>;
+
+    int throw_at = -1;
+    set_type set{allocator{1}};
+    set.emplace(1);
+    set.emplace(2);
+
+    throw_at = 1;
+    ASSERT_THROW(([&] {
+        const set_type tmp{std::move(set), allocator{2, &throw_at}};
+        (void)tmp;
+    }()), std::bad_alloc);
+    throw_at = -1;
+
+    ASSERT_EQ(set.bucket_count(), 8u);
+    ASSERT_FALSE(set.contains(1000000));
+    if(!set.empty()) {
+        ASSERT_TRUE(set.contains(1));
+        ASSERT_TRUE(set.contains(2));
+    }
+
+    set_type moved{std::move(set), allocator{2}};
+    ASSERT_EQ(moved.get_allocator().id, 2);
+    ASSERT_EQ(moved.size(), 2u);
+    ASSERT_TRUE(moved.contains(1));
+    ASSERT_TRUE(moved.contains(2));
+    ASSERT_FALSE(set.contains(1000000));
 }
 
 #if defined(ENTT_HAS_TRACKED_MEMORY_RESOURCE)

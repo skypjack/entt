@@ -402,9 +402,15 @@ public:
      * @param allocator The allocator to use.
      */
     dense_map(dense_map &&other, const allocator_type &allocator)
-        : sparse{stl::piecewise_construct, stl::forward_as_tuple(stl::move(other.sparse.first()), allocator), stl::forward_as_tuple(stl::move(other.sparse.second()))},
+        : sparse{stl::piecewise_construct, stl::forward_as_tuple((allocator == other.get_allocator()) ? stl::move(other.sparse.first()) : sparse_container_type{other.sparse.first(), allocator}, allocator), stl::forward_as_tuple(stl::move(other.sparse.second()))},
           packed{stl::piecewise_construct, stl::forward_as_tuple(stl::move(other.packed.first()), allocator), stl::forward_as_tuple(stl::move(other.packed.second()))},
-          threshold{other.threshold} {}
+          threshold{other.threshold} {
+        if(!other.sparse.first().empty() && other.packed.first().empty()) {
+            for(auto &bucket: other.sparse.first()) {
+                bucket = placeholder_position;
+            }
+        }
+    }
 
     /*! @brief Default destructor. */
     ~dense_map() = default;
